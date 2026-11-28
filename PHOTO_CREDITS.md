@@ -30,3 +30,21 @@ The CC BY-SA photographs are used without modification. Their respective license
 | French / green beans | [Green beans in a pile.JPG](https://commons.wikimedia.org/wiki/File:Green_beans_in_a_pile.JPG) | Jeffery Martin — CC0 1.0 |
 
 These are ingredient-specific fallback images for the combo detail rows. A valid Admin product image URL takes precedence over the fallback. The app uses Wikimedia thumbnail images (roughly 250–960 px wide) to reduce network transfer. No unrelated vegetable thumbnail is substituted for a different ingredient.
+
+
+## Additional produce-card fallback photographs
+
+| Produce | Wikimedia Commons file | Creator | License |
+|---|---|---|---|
+| Cucumber | [Cucumber fruit.jpg](https://commons.wikimedia.org/wiki/File:Cucumber_fruit.jpg) | Abike25 | CC BY-SA 4.0 |
+| Ridge gourd | [Ridge Gourd.jpg](https://commons.wikimedia.org/wiki/File:Ridge_Gourd.jpg) | Thilagavathi Prakasam | CC BY-SA 4.0 |
+| Bitter gourd | [कारली Bitter gourd.jpg](https://commons.wikimedia.org/wiki/File:%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg) | MGB CEE; photo credit Yuvraj Shinagte | CC BY-SA 4.0 |
+| Fenugreek / methi | [Methi leaves.jpg](https://commons.wikimedia.org/wiki/File:Methi_leaves.jpg) | Katyare | CC BY-SA 3.0 |
+| Pumpkin | [Pumpkin vegetable.jpg](https://commons.wikimedia.org/wiki/File:Pumpkin_vegetable.jpg) | Leon Brooks | Public domain |
+| Grapes | [Grapes fruit.jpg](https://commons.wikimedia.org/wiki/File:Grapes_fruit.jpg) | Fatimah Bello | CC BY-SA 4.0 |
+| Orange | [Oranges (fruits).jpg](https://commons.wikimedia.org/wiki/File:Oranges_(fruits).jpg) | Vasil Vyagov | CC BY-SA 4.0 |
+| Guava | [Guava Fruit.jpg](https://commons.wikimedia.org/wiki/File:Guava_Fruit.jpg) | Gaurav Dhwaj Khadka | CC BY-SA 4.0 |
+| Papaya | [Fresh papaya fruit.jpg](https://commons.wikimedia.org/wiki/File:Fresh_papaya_fruit.jpg) | Lewis Ronald | CC BY-SA 3.0 |
+| Watermelon | [Watermelon fruit image.jpg](https://commons.wikimedia.org/wiki/File:Watermelon_fruit_image.jpg) | Waran R Samay | CC BY 4.0 |
+
+The same fallback renderer is used on product cards, product detail, related-product cards, and cart rows. Uploaded Admin photos remain the top layer when present; exact-name local or Commons photos remain visible underneath if an Admin URL fails.
