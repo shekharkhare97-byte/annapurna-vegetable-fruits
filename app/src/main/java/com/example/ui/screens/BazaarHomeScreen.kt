@@ -445,11 +445,11 @@ fun BazaarHomeScreen(
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
                                 ) {
                                     Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        if (other.imageUrl.isNullOrBlank() && other.imageRes != 0) {
-                                            Image(painter = painterResource(id = other.imageRes), contentDescription = other.displayName(), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)))
-                                        } else if (!other.imageUrl.isNullOrBlank()) {
-                                            AsyncImage(model = other.imageUrl, contentDescription = other.displayName(), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(100.dp).clip(RoundedCornerShape(12.dp)))
-                                        }
+                                        ProducePhoto(
+                                            item = other,
+                                            modifier = Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)),
+                                            contentScale = ContentScale.Crop
+                                        )
                                         Text(other.displayName(), fontWeight = customerFontWeight(FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text("₹${MarathiFormatters.formatRupees(other.priceRupees)}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                                     }
@@ -1380,21 +1380,11 @@ private fun ProduceDetailSheetContent(
             .padding(horizontal = 20.dp)
             .padding(bottom = 28.dp)
     ) {
-        if (item.imageUrl.isNullOrBlank() && item.imageRes != 0) {
-            Image(
-                painter = painterResource(id = item.imageRes),
-                contentDescription = item.displayName(),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.large)
-            )
-        } else if (!item.imageUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = item.imageUrl,
-                contentDescription = item.displayName(),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.large)
-            )
-        }
+        ProducePhoto(
+            item = item,
+            modifier = Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.large),
+            contentScale = ContentScale.Crop
+        )
         Spacer(modifier = Modifier.height(16.dp))
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
