@@ -1723,8 +1723,8 @@ private fun MealComboDialog(
                                 AsyncImage(
                                     model = item.imageUrl,
                                     contentDescription = item.displayName(language),
-                                     error = painterResource(R.drawable.img_hero_banner),
-                                     placeholder = painterResource(R.drawable.img_hero_banner),
+                                     error = null,
+                                     placeholder = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxWidth().height(100.dp)
                                 )
@@ -1744,8 +1744,8 @@ private fun MealComboDialog(
                     Text(combo?.displayName(language).orEmpty(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     if (!combo?.imageUrl.isNullOrBlank()) AsyncImage(
                         model = combo?.imageUrl, contentDescription = combo?.displayName(language),
-                         error = painterResource(R.drawable.img_hero_banner),
-                         placeholder = painterResource(R.drawable.img_hero_banner),
+                         error = null,
+                         placeholder = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(14.dp))
                     )
@@ -1775,8 +1775,9 @@ private fun MealComboDialog(
                             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 // Always retain a visible ingredient image; blur it and overlay the stock status when unavailable.
                                 val photoUnavailable = insufficientStock
-                                val fallbackImageRes = product?.imageRes?.takeIf { it != 0 }
-                                    ?: comboIngredientFallbackImage(ingredient)
+                                // Never substitute an unrelated catalog thumbnail for a different ingredient.
+                                // Use only a name-matched local photo when the Admin photo is unavailable.
+                                val fallbackImageRes = comboIngredientFallbackImage(ingredient)
                                 Box(
                                     modifier = Modifier.size(60.dp).clip(RoundedCornerShape(8.dp)),
                                     contentAlignment = Alignment.Center
@@ -1800,7 +1801,11 @@ private fun MealComboDialog(
                                             modifier = Modifier.fillMaxSize().background(Color(0xFFEAF4E9)),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text("🥬", style = MaterialTheme.typography.headlineMedium)
+                                            Text(
+                                                customerText("फोटो उपलब्ध नाही", "फोटो उपलब्ध नहीं", "Photo unavailable"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                textAlign = TextAlign.Center
+                                            )
                                         }
                                     }
                                     if (photoUnavailable) {
