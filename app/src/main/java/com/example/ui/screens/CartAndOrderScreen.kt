@@ -855,6 +855,8 @@ private fun CartLineCard(
                     AsyncImage(
                         model = line.produce.imageUrl,
                         contentDescription = line.produce.displayName(),
+                        error = painterResource(R.drawable.img_hero_banner),
+                        placeholder = painterResource(R.drawable.img_hero_banner),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(76.dp).clip(MaterialTheme.shapes.medium)
                     )
