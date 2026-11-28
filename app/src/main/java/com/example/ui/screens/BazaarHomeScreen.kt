@@ -1639,7 +1639,7 @@ private fun MealComboDialog(
         else -> if (ingredient.quantityGrams >= 1000 && ingredient.quantityGrams % 1000 == 0) "${ingredient.quantityGrams / 1000} kg" else "${ingredient.quantityGrams} g"
     }
     val combos = remember(catalog, comboAmountGrams) {
-        annapurnaMealCombos.map { recipe ->
+        annapurnaMealCombos.mapNotNull { recipe ->
             val ingredients = recipe.ingredients.mapIndexed { index, (names, _) ->
                 val product = findProduct(names)
                 val (quantity, unit) = comboQuantity(product, index == 0)
@@ -1651,6 +1651,11 @@ private fun MealComboDialog(
                     quantityGrams = quantity,
                     unit = unit
                 )
+            }
+            // Show only recipes whose every ingredient is present in the live/Admin catalog.
+            // This prevents customers from seeing incomplete combos with fake/missing products.
+            if (ingredients.any { ingredient -> catalog.none { it.id == ingredient.productId } }) {
+                return@mapNotNull null
             }
             val price = ingredients.sumOf { ingredient ->
                 val product = catalog.firstOrNull { it.id == ingredient.productId }
@@ -1665,18 +1670,7 @@ private fun MealComboDialog(
                 priceRupees = kotlin.math.ceil(price),
                 ingredients = ingredients,
                 servings = comboAmountGrams,
-                imageUrl = when (recipe.titleEn.lowercase()) {
-                    "pav bhaji" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Pavbhaji.jpg/1280px-Pavbhaji.jpg"
-                    "misal pav" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Misal_Pav.jpg/1280px-Misal_Pav.jpg"
-                    "sambar mix" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Sambar-Popular_south-Indian_food.jpg/960px-Sambar-Popular_south-Indian_food.jpg"
-                    "mix veg" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Mixed_vegetable_curry_1.jpg/960px-Mixed_vegetable_curry_1.jpg"
-                    "usal combo" -> "https://commons.wikimedia.org/wiki/Special:FilePath/Matki%20sprout%20usal%20chapati%20ambehalad%20pickel%20taak%20salad.jpg?width=960"
-                    "veg pulao combo" -> "https://commons.wikimedia.org/wiki/Special:FilePath/Vegetable%20Pulao.jpg?width=960"
-                    "kanda poha" -> "https://commons.wikimedia.org/wiki/Special:FilePath/Kaanda%20Poha.jpg?width=960"
-                    "aloo paratha" -> "https://commons.wikimedia.org/wiki/Special:FilePath/Alu%20Paratha.jpg?width=960"
-                    "veg fried rice" -> "https://commons.wikimedia.org/wiki/Special:FilePath/Fried%20Vegetable%20Rice.jpeg?width=960"
-                    else -> ""
-                }
+                imageUrl = ""
             )
         }
     }
