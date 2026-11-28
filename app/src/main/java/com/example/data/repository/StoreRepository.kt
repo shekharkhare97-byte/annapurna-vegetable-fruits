@@ -57,7 +57,7 @@ class StoreRepository(private val storeDao: StoreDao) {
                     unitMarathi = "१ कॉम्बो",
                     badgeMarathi = "कॉम्बो",
                     descriptionMarathi = "रेसिपीनुसार भाज्यांचा कॉम्बो",
-                    imageRes = R.drawable.img_prod_potato,
+                    imageRes = 0,
                     imageUrl = combo.imageUrl.takeIf { it.isNotBlank() },
                     isPieceBased = true,
                     hindiName = combo.nameHi,
