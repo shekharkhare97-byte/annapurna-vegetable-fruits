@@ -1004,6 +1004,54 @@ private fun CategoryFilterRow(
     }
 }
 
+private fun fallbackIngredientFor(item: ProduceItem): MealComboIngredient = MealComboIngredient(
+    productId = item.id,
+    nameMr = item.marathiName,
+    nameHi = item.hindiName,
+    nameEn = item.englishName.ifBlank { item.englishKeywords }
+)
+
+@Composable
+private fun ProducePhoto(
+    item: ProduceItem,
+    modifier: Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+    alpha: Float = 1f
+) {
+    val ingredient = fallbackIngredientFor(item)
+    val localFallbackRes = item.imageRes.takeIf { it != 0 } ?: comboIngredientFallbackImage(ingredient)
+    val remoteFallbackUrl = comboIngredientFallbackImageUrl(ingredient)
+    Box(modifier.background(Color(0xFFEAF4E9))) {
+        when {
+            localFallbackRes != 0 -> Image(
+                painter = painterResource(localFallbackRes),
+                contentDescription = item.displayName(),
+                contentScale = contentScale,
+                modifier = Modifier.fillMaxSize().alpha(alpha)
+            )
+            !remoteFallbackUrl.isNullOrBlank() -> AsyncImage(
+                model = remoteFallbackUrl,
+                contentDescription = item.displayName(),
+                contentScale = contentScale,
+                modifier = Modifier.fillMaxSize().alpha(alpha)
+            )
+            else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("🥬", style = MaterialTheme.typography.headlineLarge)
+            }
+        }
+        // Keep the verified Admin-uploaded photo on top; if it fails, the exact
+        // local/Commons fallback underneath remains visible instead of a wrong hero image.
+        if (!item.imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = item.imageUrl,
+                contentDescription = item.displayName(),
+                contentScale = contentScale,
+                modifier = Modifier.fillMaxSize().alpha(alpha)
+            )
+        }
+    }
+}
+
 @Composable
 private fun ProduceGridCard(
     item: ProduceItem,
@@ -1034,24 +1082,12 @@ private fun ProduceGridCard(
                     .clip(RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
-                val localFallbackRes = item.imageRes.takeIf { it != 0 } ?: R.drawable.img_hero_banner
-                if (!item.imageUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = item.imageUrl,
-                        contentDescription = item.displayName(),
-                        contentScale = ContentScale.Crop,
-                        error = painterResource(localFallbackRes),
-                        placeholder = painterResource(localFallbackRes),
-                        modifier = Modifier.fillMaxSize().alpha(if (item.isOutOfStock) 0.32f else 1f)
-                    )
-                } else {
-                    Image(
-                        painter = painterResource(localFallbackRes),
-                        contentDescription = item.displayName(),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().alpha(if (item.isOutOfStock) 0.32f else 1f)
-                    )
-                }
+                ProducePhoto(
+                    item = item,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                    alpha = if (item.isOutOfStock) 0.32f else 1f
+                )
                 if (item.isOutOfStock) {
                     Surface(
                         color = Color.Black.copy(alpha = 0.68f),
