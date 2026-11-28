@@ -1672,11 +1672,11 @@ private fun MealComboDialog(
     onAddIngredient: (MealComboIngredient) -> Unit
 ) {
     var selectedId by remember { mutableStateOf<String?>(null) }
-    var comboAmountText by remember { mutableStateOf("250") }
-    val comboAmountGrams = comboAmountText.toIntOrNull()?.takeIf { it in setOf(250, 500, 1000, 2000) } ?: 0
+    var comboAmountText by remember { mutableStateOf("500") }
+    val comboAmountGrams = comboAmountText.toIntOrNull()?.takeIf { it in setOf(500, 1000, 2000) } ?: 0
     val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language ?: "mr"
     val catalog = remember(produceItems, ProduceCatalog.items) {
-        (ProduceCatalog.items + produceItems).distinctBy { it.id }
+        (produceItems + ProduceCatalog.items).distinctBy { it.id }
     }
     fun normalized(value: String): String = java.text.Normalizer
         .normalize(value.trim().lowercase(), java.text.Normalizer.Form.NFKC)
@@ -1701,7 +1701,7 @@ private fun MealComboDialog(
     }
     fun comboQuantity(product: ProduceItem?, isMainIngredient: Boolean): Pair<Int, String> {
         val bunchUnit = product?.unitMarathi.orEmpty().let { it.contains("जुडी") || it.contains("जोडी") || it.contains("गड्डी") || it.contains("bunch", true) }
-        val count = when (comboAmountGrams) { 500 -> 2; 1000, 2000 -> 4; else -> 1 }
+        val count = when (comboAmountGrams) { 500 -> 2; 1000 -> 4; 2000 -> 6; else -> 0 }
         val bunchCount = if (comboAmountGrams == 2000) 2 else 1
         return when {
             bunchUnit -> bunchCount to "bunch"
@@ -1871,8 +1871,8 @@ private fun MealComboDialog(
                     OutlinedTextField(
                         value = comboAmountText,
                         onValueChange = { value -> comboAmountText = value.filter { it.isDigit() }.take(4) },
-                        label = { Text(customerText("250, 500, 1000 किंवा 2000 ग्रॅम", "250, 500, 1000 या 2000 ग्राम", "250, 500, 1000 or 2000 grams")) },
-                        supportingText = { Text(if (comboAmountGrams > 0) customerText("$comboAmountGrams ग्रॅम कॉम्बोसाठी", "$comboAmountGrams ग्राम कॉम्बो", "For ${if (comboAmountGrams >= 1000) "${comboAmountGrams / 1000} kg" else "$comboAmountGrams g"} combo") else customerText("250, 500, 1000 किंवा 2000 पैकी वजन टाका", "250, 500, 1000 या 2000 में से वजन दर्ज करें", "Enter 250, 500, 1000 or 2000")) },
+                        label = { Text(customerText("500, 1000 किंवा 2000 ग्रॅम", "500, 1000 या 2000 ग्राम", "500, 1000 or 2000 grams")) },
+                        supportingText = { Text(if (comboAmountGrams > 0) customerText("$comboAmountGrams ग्रॅम कॉम्बोसाठी", "$comboAmountGrams ग्राम कॉम्बो", "For ${if (comboAmountGrams >= 1000) "${comboAmountGrams / 1000} kg" else "$comboAmountGrams g"} combo") else customerText("500, 1000 किंवा 2000 पैकी वजन टाका", "500, 1000 या 2000 में से वजन दर्ज करें", "Enter 500, 1000 or 2000")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
