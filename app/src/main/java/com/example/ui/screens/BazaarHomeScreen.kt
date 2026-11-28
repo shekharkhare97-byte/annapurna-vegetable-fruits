@@ -1577,6 +1577,10 @@ private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
         listOf("brinjal", "eggplant", "वांगी", "बैंगन").any { text.contains(it) } -> R.drawable.img_prod_brinjal
         listOf("spinach", "पालक").any { text.contains(it) } -> R.drawable.img_prod_spinach
         listOf("okra", "भेंडी", "भिंडी").any { text.contains(it) } -> R.drawable.img_prod_okra
+        listOf("apple", "सफरचंद", "सेब").any { text.contains(it) } -> R.drawable.img_prod_apple
+        listOf("banana", "केळी", "केला").any { text.contains(it) } -> R.drawable.img_prod_banana
+        listOf("mango", "आंबा", "आम").any { text.contains(it) } -> R.drawable.img_prod_mango
+        listOf("pomegranate", "डाळिंब", "अनार").any { text.contains(it) } -> R.drawable.img_prod_pomegranate
         else -> 0
     }
 }
