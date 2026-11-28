@@ -1568,24 +1568,34 @@ private val annapurnaMealCombos = listOf(
 private fun comboIngredientFallbackImageUrl(ingredient: MealComboIngredient): String? {
     val text = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
         .joinToString(" ").lowercase()
-    // Exact Commons file for each ingredient that has no bundled local drawable.
-    // Wikimedia's FilePath endpoint serves a resized image and follows normal HTTPS redirects.
-    val file = when {
-        listOf("matki", "moth beans", "मटकी").any { text.contains(it) } -> "Matki.JPG"
-        listOf("cabbage", "कोबी", "पत्ता गोभी", "bandh gobhi", "patta gobhi").any { text.contains(it) } -> "Cabbage_vegetables.jpg"
-        listOf("peas", "मटार", "मटर").any { text.contains(it) } -> "Green_Peas.jpg"
-        listOf("capsicum", "bell pepper", "ढोबळी मिरची", "शिमला मिर्च").any { text.contains(it) } -> "Green_capsicum.jpg"
-        listOf("ginger", "आले", "अदरक").any { text.contains(it) } -> "Ginger_Root_(Zingiber_officinale).jpg"
-        listOf("garlic", "लसूण", "लहसुन").any { text.contains(it) } -> "Garlic_bulbs_and_cloves.jpg"
-        listOf("coriander", "कोथिंबीर", "धनिया").any { text.contains(it) } -> "Coriander_Leaves.jpg"
-        listOf("lemon", "लिंबू", "नींबू").any { text.contains(it) } -> "Lemon_fruit.jpg"
-        listOf("green chilli", "green chili", "हिरवी मिरची", "हरी मिर्च").any { text.contains(it) } -> "Green_chilli.jpg"
-        listOf("drumstick", "शेवगा", "सहजन").any { text.contains(it) } -> "Drumsticks_or_Moringa.jpg"
-        listOf("bottle gourd", "दुधी भोपळा", "लौकी").any { text.contains(it) } -> "Bottle_gourd_Vegetable.jpg"
-        listOf("french beans", "green beans", "beans", "फ्रेंच बीन्स", "बीन्स", "फली").any { text.contains(it) } -> "Green_beans_in_a_pile.JPG"
+    // Exact, verified Wikimedia thumbnail URLs for ingredients without bundled local photos.
+    return when {
+        listOf("matki", "moth beans", "मटकी").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Matki.JPG/330px-Matki.JPG"
+        listOf("cabbage", "कोबी", "पत्ता गोभी", "bandh gobhi", "patta gobhi").any { text.contains(it) } ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Cabbage_vegetables.jpg/960px-Cabbage_vegetables.jpg"
+        listOf("peas", "मटार", "मटर").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Green_Peas.jpg/960px-Green_Peas.jpg"
+        listOf("capsicum", "bell pepper", "ढोबळी मिरची", "शिमला मिर्च").any { text.contains(it) } ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Green_capsicum.jpg/960px-Green_capsicum.jpg"
+        listOf("ginger", "आले", "अदरक").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Ginger_Root_%28Zingiber_officinale%29.jpg/250px-Ginger_Root_%28Zingiber_officinale%29.jpg"
+        listOf("garlic", "लसूण", "लहसुन").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Garlic_bulbs_and_cloves.jpg/330px-Garlic_bulbs_and_cloves.jpg"
+        listOf("coriander", "कोथिंबीर", "धनिया").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Coriander_Leaves.jpg/960px-Coriander_Leaves.jpg"
+        listOf("lemon", "लिंबू", "नींबू").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Lemon_fruit.jpg/330px-Lemon_fruit.jpg"
+        listOf("green chilli", "green chili", "हिरवी मिरची", "हरी मिर्च").any { text.contains(it) } ->
+            "https://upload.wikimedia.org/wikipedia/commons/8/84/Green_chilli.jpg"
+        listOf("drumstick", "शेवगा", "सहजन").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Drumsticks_or_Moringa.jpg/330px-Drumsticks_or_Moringa.jpg"
+        listOf("bottle gourd", "दुधी भोपळा", "लौकी").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bottle_gourd_Vegetable.jpg/960px-Bottle_gourd_Vegetable.jpg"
+        listOf("french beans", "green beans", "beans", "फ्रेंच बीन्स", "बीन्स", "फली").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Green_beans_in_a_pile.JPG/330px-Green_beans_in_a_pile.JPG"
         else -> null
     }
-    return file?.let { "https://commons.wikimedia.org/wiki/Special:FilePath/$it?width=640" }
 }
 
 private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
