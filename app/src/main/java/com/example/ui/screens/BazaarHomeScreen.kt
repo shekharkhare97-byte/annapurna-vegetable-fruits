@@ -1012,7 +1012,7 @@ private fun fallbackIngredientFor(item: ProduceItem): MealComboIngredient = Meal
 )
 
 @Composable
-private fun ProducePhoto(
+fun ProducePhoto(
     item: ProduceItem,
     modifier: Modifier,
     contentScale: ContentScale = ContentScale.Crop,
