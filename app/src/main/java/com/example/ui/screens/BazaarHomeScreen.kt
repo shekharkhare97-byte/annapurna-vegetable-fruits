@@ -1618,6 +1618,26 @@ private fun comboIngredientFallbackImageUrl(ingredient: MealComboIngredient): St
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Drumsticks_or_Moringa.jpg/330px-Drumsticks_or_Moringa.jpg"
         listOf("bottle gourd", "दुधी भोपळा", "लौकी").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bottle_gourd_Vegetable.jpg/960px-Bottle_gourd_Vegetable.jpg"
+        listOf("cucumber", "काकडी", "खीरा").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Cucumber_fruit.jpg/960px-Cucumber_fruit.jpg"
+        listOf("ridge gourd", "दोडका", "तुरई").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ridge_Gourd.jpg/960px-Ridge_Gourd.jpg"
+        listOf("bitter gourd", "कारले", "करेला").any { text.contains(it) } ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg/960px-%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg"
+        listOf("fenugreek", "methi", "मेथी").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Methi_leaves.jpg/960px-Methi_leaves.jpg"
+        listOf("pumpkin", "भोपळा", "कद्दू").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Pumpkin_vegetable.jpg/960px-Pumpkin_vegetable.jpg"
+        listOf("grapes", "द्राक्षे", "अंगूर").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Grapes_fruit.jpg/330px-Grapes_fruit.jpg"
+        listOf("orange", "संत्रे", "संतरा").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Oranges_%28fruits%29.jpg/960px-Oranges_%28fruits%29.jpg"
+        listOf("guava", "पेरू", "अमरूद").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Guava_Fruit.jpg/500px-Guava_Fruit.jpg"
+        listOf("papaya", "पपई", "पपीता").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Fresh_papaya_fruit.jpg/500px-Fresh_papaya_fruit.jpg"
+        listOf("watermelon", "कलिंगड", "तरबूज").any { text.contains(it) } ->
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Watermelon_fruit_image.jpg/960px-Watermelon_fruit_image.jpg"
         listOf("french beans", "green beans", "beans", "फ्रेंच बीन्स", "बीन्स", "फली").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Green_beans_in_a_pile.JPG/330px-Green_beans_in_a_pile.JPG"
         else -> null
