@@ -1565,6 +1565,29 @@ private val annapurnaMealCombos = listOf(
 }
 
 
+private fun comboIngredientFallbackImageUrl(ingredient: MealComboIngredient): String? {
+    val text = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
+        .joinToString(" ").lowercase()
+    // Exact Commons file for each ingredient that has no bundled local drawable.
+    // Wikimedia's FilePath endpoint serves a resized image and follows normal HTTPS redirects.
+    val file = when {
+        listOf("matki", "moth beans", "मटकी").any { text.contains(it) } -> "Matki.JPG"
+        listOf("cabbage", "कोबी", "पत्ता गोभी", "bandh gobhi", "patta gobhi").any { text.contains(it) } -> "Cabbage_vegetables.jpg"
+        listOf("peas", "मटार", "मटर").any { text.contains(it) } -> "Green_Peas.jpg"
+        listOf("capsicum", "bell pepper", "ढोबळी मिरची", "शिमला मिर्च").any { text.contains(it) } -> "Green_capsicum.jpg"
+        listOf("ginger", "आले", "अदरक").any { text.contains(it) } -> "Ginger_Root_(Zingiber_officinale).jpg"
+        listOf("garlic", "लसूण", "लहसुन").any { text.contains(it) } -> "Garlic_bulbs_and_cloves.jpg"
+        listOf("coriander", "कोथिंबीर", "धनिया").any { text.contains(it) } -> "Coriander_Leaves.jpg"
+        listOf("lemon", "लिंबू", "नींबू").any { text.contains(it) } -> "Lemon_fruit.jpg"
+        listOf("green chilli", "green chili", "हिरवी मिरची", "हरी मिर्च").any { text.contains(it) } -> "Green_chilli.jpg"
+        listOf("drumstick", "शेवगा", "सहजन").any { text.contains(it) } -> "Drumsticks_or_Moringa.jpg"
+        listOf("bottle gourd", "दुधी भोपळा", "लौकी").any { text.contains(it) } -> "Bottle_gourd_Vegetable.jpg"
+        listOf("french beans", "green beans", "beans", "फ्रेंच बीन्स", "बीन्स", "फली").any { text.contains(it) } -> "Green_beans_in_a_pile.JPG"
+        else -> null
+    }
+    return file?.let { "https://commons.wikimedia.org/wiki/Special:FilePath/$it?width=640" }
+}
+
 private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
     val text = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
         .joinToString(" ").lowercase()
@@ -1817,6 +1840,7 @@ private fun MealComboDialog(
                                 // Never substitute an unrelated catalog thumbnail for a different ingredient.
                                 // Use only a name-matched local photo when the Admin photo is unavailable.
                                 val fallbackImageRes = comboIngredientFallbackImage(ingredient)
+                                val fallbackImageUrl = comboIngredientFallbackImageUrl(ingredient)
                                 Box(
                                     modifier = Modifier.size(60.dp).clip(RoundedCornerShape(8.dp)),
                                     contentAlignment = Alignment.Center
@@ -1832,6 +1856,12 @@ private fun MealComboDialog(
                                         )
                                         fallbackImageRes != 0 -> Image(
                                             painter = painterResource(fallbackImageRes),
+                                            contentDescription = ingredient.displayName(language),
+                                            modifier = Modifier.fillMaxSize().then(if (photoUnavailable) Modifier.blur(7.dp) else Modifier),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                        !fallbackImageUrl.isNullOrBlank() -> AsyncImage(
+                                            model = fallbackImageUrl,
                                             contentDescription = ingredient.displayName(language),
                                             modifier = Modifier.fillMaxSize().then(if (photoUnavailable) Modifier.blur(7.dp) else Modifier),
                                             contentScale = ContentScale.Crop
