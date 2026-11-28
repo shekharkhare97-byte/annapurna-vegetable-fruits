@@ -1669,10 +1669,10 @@ private fun MealComboDialog(
             // Real dish photographs hosted on Wikimedia Commons. Each photo is
             // tied to its exact recipe; never reuse an unrelated product thumbnail.
             val dishPhotoUrl = when (slug) {
-                "pav-bhaji" -> "https://upload.wikimedia.org/wikipedia/commons/5/58/Pav-_bhaaji.JPG"
-                "misal-pav" -> "https://upload.wikimedia.org/wikipedia/commons/0/05/Misal_Pav_Thali.jpg"
-                "sambar-mix" -> "https://upload.wikimedia.org/wikipedia/commons/3/38/Indian_Sambar.jpg"
-                "mix-veg" -> "https://upload.wikimedia.org/wikipedia/commons/e/e4/Mixed_Vegetable_Curry.JPG"
+                "pav-bhaji" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Pav-_bhaaji.JPG/640px-Pav-_bhaaji.JPG"
+                "misal-pav" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Misal_Pav_Thali.jpg/640px-Misal_Pav_Thali.jpg"
+                "sambar-mix" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Indian_Sambar.jpg/640px-Indian_Sambar.jpg"
+                "mix-veg" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Mixed_Vegetable_Curry.JPG/640px-Mixed_Vegetable_Curry.JPG"
                 else -> ""
             }
             MealComboPack(
