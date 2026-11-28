@@ -307,10 +307,26 @@ fun BazaarHomeScreen(
     }
 
     if (showMealCombos) {
-        MealComboDialog(produceItems = produceItems, onDismiss = { showMealCombos = false }, onAddCombo = { combo ->
-            onAddComboToCart(combo)
-            showMealCombos = false
-        })
+        MealComboDialog(
+            produceItems = produceItems,
+            onDismiss = { showMealCombos = false },
+            onAddCombo = { combo ->
+                onAddComboToCart(combo)
+                showMealCombos = false
+            },
+            onAddIngredient = { ingredient ->
+                val product = (ProduceCatalog.items + produceItems).firstOrNull { it.id == ingredient.productId }
+                if (product != null && product.stockQuantity > 0.0) {
+                    if (ingredient.unit == "g") {
+                        onAddToCart(product.id, ingredient.quantityGrams)
+                    } else {
+                        repeat(ingredient.quantityGrams.coerceAtLeast(1)) {
+                            onAddToCart(product.id, 1)
+                        }
+                    }
+                }
+            }
+        )
     }
 
     val productRequestFailureText = customerText(
@@ -1569,7 +1585,8 @@ private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
 private fun MealComboDialog(
     produceItems: List<ProduceItem>,
     onDismiss: () -> Unit,
-    onAddCombo: (MealComboPack) -> Unit
+    onAddCombo: (MealComboPack) -> Unit,
+    onAddIngredient: (MealComboIngredient) -> Unit
 ) {
     var selectedId by remember { mutableStateOf<String?>(null) }
     var comboAmountText by remember { mutableStateOf("250") }
@@ -1829,6 +1846,16 @@ private fun MealComboDialog(
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (product == null) MaterialTheme.colorScheme.error else Color(0xFF23833B)
                                 )
+                                OutlinedButton(
+                                    onClick = { onAddIngredient(ingredient) },
+                                    enabled = product != null && product.stockQuantity > 0.0,
+                                    contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp),
+                                    modifier = Modifier.height(34.dp)
+                                ) {
+                                    Icon(Icons.Default.AddShoppingCart, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(customerText("कार्टमध्ये", "कार्ट में", "Add"), style = MaterialTheme.typography.labelSmall)
+                                }
                             }
                         }
                     }
