@@ -845,36 +845,11 @@ private fun CartLineCard(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!line.produce.imageUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = line.produce.imageUrl,
-                        contentDescription = line.produce.displayName(),
-                        error = painterResource(R.drawable.img_hero_banner),
-                        placeholder = painterResource(R.drawable.img_hero_banner),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(76.dp).clip(MaterialTheme.shapes.medium)
-                    )
-                } else if (line.produce.imageRes != 0) {
-                    Image(
-                        painter = painterResource(id = line.produce.imageRes),
-                        contentDescription = line.produce.displayName(),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(88.dp).clip(RoundedCornerShape(16.dp))
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier.size(88.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFEAF4E9)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            if (java.util.Locale.getDefault().language == "en") "Photo unavailable"
-                            else if (java.util.Locale.getDefault().language == "hi") "फोटो उपलब्ध नहीं"
-                            else "फोटो उपलब्ध नाही",
-                            style = MaterialTheme.typography.labelSmall,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
+                ProducePhoto(
+                    item = line.produce,
+                    modifier = Modifier.size(88.dp).clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
