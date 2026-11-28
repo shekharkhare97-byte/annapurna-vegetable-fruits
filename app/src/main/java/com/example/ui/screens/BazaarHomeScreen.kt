@@ -1601,7 +1601,7 @@ private fun MealComboDialog(
     }
     fun comboQuantity(product: ProduceItem?, isMainIngredient: Boolean): Pair<Int, String> {
         val bunchUnit = product?.unitMarathi.orEmpty().let { it.contains("जुडी") || it.contains("जोडी") || it.contains("गड्डी") || it.contains("bunch", true) }
-        val count = when (comboAmountGrams) { 500 -> 2; 1000 -> 4; 2000 -> 6; else -> 1 }
+        val count = when (comboAmountGrams) { 500 -> 2; 1000, 2000 -> 4; else -> 1 }
         val bunchCount = if (comboAmountGrams == 2000) 2 else 1
         return when {
             bunchUnit -> bunchCount to "bunch"
