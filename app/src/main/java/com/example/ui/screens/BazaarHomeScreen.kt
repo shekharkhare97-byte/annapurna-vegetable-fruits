@@ -1731,14 +1731,29 @@ private fun MealComboDialog(
                             modifier = Modifier.width(124.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                AsyncImage(
-                                    model = item.imageUrl,
-                                    contentDescription = item.displayName(language),
-                                     error = null,
-                                     placeholder = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxWidth().height(100.dp)
-                                )
+                                if (item.imageUrl.isNotBlank()) {
+                                    AsyncImage(
+                                        model = item.imageUrl,
+                                        contentDescription = item.displayName(language),
+                                        error = null,
+                                        placeholder = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxWidth().height(100.dp)
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().height(100.dp)
+                                            .background(Color(0xFFEAF4E9)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            customerText("फोटो उपलब्ध नाही", "फोटो उपलब्ध नहीं", "Photo unavailable"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
                                 Text(
                                     item.displayName(language),
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 3.dp),
