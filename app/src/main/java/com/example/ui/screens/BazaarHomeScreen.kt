@@ -1666,6 +1666,15 @@ private fun MealComboDialog(
                 ingredientPrice(product, ingredient)
             }
             val slug = recipe.titleEn.lowercase().replace(" ", "-")
+            // Real dish photographs hosted on Wikimedia Commons. Each photo is
+            // tied to its exact recipe; never reuse an unrelated product thumbnail.
+            val dishPhotoUrl = when (slug) {
+                "pav-bhaji" -> "https://commons.wikimedia.org/wiki/Special:Redirect/file/Pav-_bhaaji.JPG"
+                "misal-pav" -> "https://commons.wikimedia.org/wiki/Special:Redirect/file/Misal_Pav_Thali.jpg"
+                "sambar-mix" -> "https://commons.wikimedia.org/wiki/Special:Redirect/file/Indian_Sambar.jpg"
+                "mix-veg" -> "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mixed_Vegetable_Curry.JPG"
+                else -> ""
+            }
             MealComboPack(
                 id = "prebuilt-$slug",
                 nameMr = recipe.titleMr,
@@ -1674,7 +1683,7 @@ private fun MealComboDialog(
                 priceRupees = kotlin.math.ceil(price),
                 ingredients = ingredients,
                 servings = comboAmountGrams,
-                imageUrl = ""
+                imageUrl = dishPhotoUrl
             )
         }
     }
