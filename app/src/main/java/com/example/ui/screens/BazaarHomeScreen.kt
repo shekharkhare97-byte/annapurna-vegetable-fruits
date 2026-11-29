@@ -361,8 +361,10 @@ fun BazaarHomeScreen(
                     if (ingredient.unit == "g") {
                         onAddToCart(product.id, ingredient.quantityGrams)
                     } else {
+                        // Use the same 1-unit cart key as the regular product card so
+                        // combo-added Nos/Judi merge into the existing product line.
                         repeat(ingredient.quantityGrams.coerceAtLeast(1)) {
-                            onAddToCart(product.id, 1)
+                            onAddToCart(product.id, 1000)
                         }
                     }
                 }
