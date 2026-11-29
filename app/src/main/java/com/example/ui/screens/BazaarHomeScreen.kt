@@ -2021,7 +2021,12 @@ private fun MealComboDialog(
                         }
                     }
                 }
-                Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.lazy.LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 8.dp)
+                ) {
+                    item {
                     Text(combo?.displayName(language).orEmpty(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     if (combo != null && (combo.imageUrl.isNotBlank() || comboDishFallbackImageUrl(combo.id).isNotBlank())) AsyncImage(
                         model = combo.imageUrl.takeIf { it.isNotBlank() } ?: comboDishFallbackImageUrl(combo.id), contentDescription = combo.displayName(language),
@@ -2040,7 +2045,8 @@ private fun MealComboDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text(customerText("या कॉम्बोमध्ये मिळणाऱ्या भाज्या आणि प्रमाण", "इस कॉम्बो में शामिल सब्ज़ियाँ और मात्रा", "Vegetables and quantities included"), fontWeight = FontWeight.SemiBold)
-                    combo?.ingredients?.forEach { ingredient ->
+                    }
+                    androidx.compose.foundation.lazy.items(combo?.ingredients.orEmpty(), key = { ingredient -> "${ingredient.productId}_${ingredient.nameEn}" }) { ingredient ->
                         val product = catalog.firstOrNull { it.id == ingredient.productId }
                         val insufficientStock = product == null || product.stockQuantity <= 0.0
                         Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -2130,7 +2136,8 @@ private fun MealComboDialog(
                             }
                         }
                     }
-                     Text("₹${kotlin.math.ceil(availableCartPrice).toInt()}", style = MaterialTheme.typography.headlineSmall, color = Color(0xFF23833B), fontWeight = FontWeight.Bold)
+                    item {
+                        Text("₹${kotlin.math.ceil(availableCartPrice).toInt()}", style = MaterialTheme.typography.headlineSmall, color = Color(0xFF23833B), fontWeight = FontWeight.Bold)
                     if (outOfStockIngredients.isNotEmpty()) {
                         Text(
                             customerText(
@@ -2143,6 +2150,7 @@ private fun MealComboDialog(
                         )
                     }
                     Text(customerText("किंमत सध्याच्या भाजीपाल्याच्या दरानुसार मोजली आहे.", "कीमत मौजूदा सब्ज़ियों के दाम के अनुसार है।", "Price is calculated from current vegetable catalog rates."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 if (outOfStockIngredients.isNotEmpty()) {
                     Text(
