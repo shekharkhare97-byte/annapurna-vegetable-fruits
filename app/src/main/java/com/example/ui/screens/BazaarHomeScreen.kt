@@ -289,7 +289,6 @@ fun BazaarHomeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .fillMaxSize()
-                .blur(if (showMealCombos) 8.dp else 0.dp)
                 .testTag("produce_grid")
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
