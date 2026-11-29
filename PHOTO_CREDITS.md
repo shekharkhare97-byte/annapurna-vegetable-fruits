@@ -57,7 +57,7 @@ The same fallback renderer is used on product cards, product detail, related-pro
 | Usal Combo | [Matki sprout usal chapati ambehalad pickel taak salad.jpg](https://commons.wikimedia.org/wiki/File:Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg) | Meena Kharatmal | CC BY-SA 4.0 |
 | Veg Pulao Combo | [Vegetable Pulao.jpg](https://commons.wikimedia.org/wiki/File:Vegetable_Pulao.jpg) | Sannidhishetty | CC BY-SA 4.0 |
 | Kanda Poha | [Kande pohe.jpg](https://commons.wikimedia.org/wiki/File:Kande_pohe.jpg) | Foody1989 | CC BY-SA 4.0 |
-| Aloo Paratha | [Alu Paratha.jpg](https://commons.wikimedia.org/wiki/File:Alu_Paratha.jpg) | Sureshkhole | CC BY-SA 4.0 |
+| Aloo Paratha | [Aloo Paratha.jpg](https://commons.wikimedia.org/wiki/File:Aloo_Paratha.jpg) | Gannu03 | CC BY-SA 4.0 |
 | Veg Fried Rice | [Veg Fried Rice 2026.jpg](https://commons.wikimedia.org/wiki/File:Veg_Fried_Rice_2026.jpg) | Sannidhishetty | CC BY-SA 4.0 |
 
 These five photographs are used without modification under their respective Creative Commons Attribution-ShareAlike 4.0 licenses. Credit and license details are available on each linked Commons file page.
