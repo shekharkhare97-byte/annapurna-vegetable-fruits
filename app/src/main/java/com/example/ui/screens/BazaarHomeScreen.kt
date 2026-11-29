@@ -1847,7 +1847,11 @@ private fun MealComboDialog(
         if (adminCombos.isNotEmpty()) {
             adminCombos.mapNotNull { base ->
                 val ingredients = base.ingredients.map { original ->
-                    val product = catalog.firstOrNull { it.id == original.productId }
+                    val product = findComboCatalogProduct(
+                        catalog,
+                        original.productId.takeUnless { it.startsWith("missing-") }.orEmpty(),
+                        listOf(original.nameMr, original.nameHi, original.nameEn)
+                    )
                     val quantity = when (original.unit) {
                         "nos" -> when (comboAmountGrams) { 500 -> 2; 1000 -> 4; 2000 -> 6; else -> 0 }
                         "bunch" -> if (comboAmountGrams == 2000) 2 else if (comboAmountGrams > 0) 1 else 0
@@ -1856,11 +1860,19 @@ private fun MealComboDialog(
                     original.copy(quantityGrams = quantity)
                 }
                 if (comboAmountGrams == 0) return@mapNotNull null
-                val price = ingredients.sumOf { ingredient ->
+                val resolvedIngredients = ingredients.map { ingredient ->
+                    val product = findComboCatalogProduct(
+                        catalog,
+                        ingredient.productId.takeUnless { it.startsWith("missing-") }.orEmpty(),
+                        listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
+                    )
+                    if (product == null) ingredient else ingredient.copy(productId = product.id)
+                }
+                val price = resolvedIngredients.sumOf { ingredient ->
                     val product = catalog.firstOrNull { it.id == ingredient.productId }
                     ingredientPrice(product, ingredient)
                 }
-                base.copy(priceRupees = kotlin.math.ceil(price), ingredients = ingredients, servings = comboAmountGrams)
+                base.copy(priceRupees = kotlin.math.ceil(price), ingredients = resolvedIngredients, servings = comboAmountGrams)
             }
         } else {
             annapurnaMealCombos.mapNotNull { recipe ->
