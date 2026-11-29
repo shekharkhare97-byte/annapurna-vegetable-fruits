@@ -154,7 +154,7 @@ fun BazaarHomeScreen(
                                 unit = fields["unit"]?.toString() ?: "g"
                             )
                         }
-                        if (raw.isEmpty() || ingredients.size != raw.size) return@mapNotNull null
+                        if (raw.isEmpty() || ingredients.size != raw.size) return@docLoop null
                         MealComboPack(
                             id = doc.id,
                             nameMr = doc.getString("nameMr").orEmpty(),
