@@ -135,7 +135,7 @@ private fun comboIngredientAliases(value: String): Set<String> {
         setOf("beans", "frenchbeans", "greenbeans", "बीन्स"),
         setOf("ivy gourd", "tindora", "tondli", "तोंडली", "तोंडवळी"),
         setOf("cluster beans", "guar", "वालशेंगा", "वालेशेगा"),
-        setOf("bell pepper", "capsicum", "शिमला मिर्च", "शिमला मिर्च", "ढोबळी मिरची"),
+        setOf("bell pepper", "capsicum", "शिमला मिर्च", "शिमला मिरची", "ढोबळी मिरची"),
         setOf("bitter gourd", "karela", "कारली"),
         setOf("okra", "bhindi", "भेंडी", "भेड़ी"),
         setOf("beetroot", "beet", "बीट", "बिट"),
@@ -149,7 +149,6 @@ private fun comboIngredientAliases(value: String): Set<String> {
         setOf("tandulja", "तांदुळजा"),
         setOf("pumpkin", "डांगर"),
         setOf("spring onion", "कांदापात"),
-        setOf("curry leaves", "कढीपत्ता", "कड़ीपत्ता")
     )
     val group = groups.firstOrNull { aliases -> aliases.any { normalizeComboIngredientName(it) == key } }
     return setOf(key) + group.orEmpty().map(::normalizeComboIngredientName)
