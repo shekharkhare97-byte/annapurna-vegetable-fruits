@@ -85,7 +85,29 @@ private object ProduceNameTranslations {
         listOf("दुधी भोपळा", "लौकी", "Bottle gourd"), listOf("मटार", "मटर", "Green peas"),
         listOf("सफरचंद", "सेब", "Apple"), listOf("केळी", "केला", "Banana"), listOf("द्राक्षे", "अंगूर", "Grapes"),
         listOf("संत्रे", "संतरा", "Orange"), listOf("डाळिंब", "अनार", "Pomegranate"), listOf("आंबा", "आम", "Mango"),
-        listOf("पेरू", "अमरूद", "Guava"), listOf("पपई", "पपीता", "Papaya"), listOf("कलिंगड", "तरबूज", "Watermelon")
+        listOf("पेरू", "अमरूद", "Guava"), listOf("पपई", "पपीता", "Papaya"), listOf("कलिंगड", "तरबूज", "Watermelon"),
+        listOf("तोंडली", "कुंदरू", "Ivy Gourd", "तोंडवळी", "tindora", "tondli"),
+        listOf("वालशेंग", "बरबटी", "Broad Beans", "वालेशेगा", "सेम की फली"),
+        listOf("बीट", "चुकंदर", "Beetroot", "बिट"),
+        listOf("कढीपत्ता", "करी पत्ता", "Curry Leaves", "कड़ीपत्ता"),
+        listOf("माठ", "चौलाई", "Amaranth Greens"),
+        listOf("शेपू", "सोया साग", "Dill Leaves"),
+        listOf("डांगर", "कद्दू", "Pumpkin (Dangar)"),
+        listOf("ढोबळी मिरची", "शिमला मिर्च", "Capsicum", "शिमला मिरची"),
+        listOf("कारले", "करेला", "Bitter Gourd", "कारली"),
+        listOf("भेंडी", "भिंडी", "Okra", "भेड़ी"),
+        listOf("भरताचे वांगे", "भरता बैंगन", "Bharta Brinjal", "भरता वांगी"),
+        listOf("हिरवी वांगी", "हरा बैंगन", "Green Brinjal"),
+        listOf("भट्टा वांगी", "भट्टा बैंगन", "Bhatta Brinjal", "भाटा वांगी"),
+        listOf("आवळा", "आंवला", "Amla", "अलावा"),
+        listOf("घोसाळे", "गिलकी", "Sponge Gourd", "गिलके"),
+        listOf("मुळा", "मूली", "Radish"),
+        listOf("कांदापात", "हरा प्याज", "Spring Onion"),
+        listOf("तांदुळजा", "चौलाई", "Amaranth Greens"),
+        listOf("मटकी", "मोठ", "Moth Beans"),
+        listOf("हिरवी मिरची", "हरी मिर्च", "Green Chilli", "हिरवी मिर्च"),
+        listOf("दोडका", "तुरई", "Ridge Gourd", "दोडके"),
+        listOf("फुलकोबी", "फूलगोभी", "Cauliflower", "फॉल्वर")
     )
     fun find(vararg candidates: String): Triple<String, String, String>? {
         val keys = candidates.filter { it.isNotBlank() }.map { it.trim().lowercase() }
