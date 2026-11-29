@@ -105,6 +105,11 @@ import com.example.data.model.ProduceItem
 import com.example.data.repository.CartLineItem
 import com.example.util.MarathiFormatters
 
+private fun normalizeComboIngredientName(value: String): String = java.text.Normalizer
+    .normalize(value.trim().lowercase(), java.text.Normalizer.Form.NFKC)
+    .filterNot { it.code == 8204 || it.code == 8205 || it == '़' }
+    .replace(Regex("[\\s\\-_.]+"), "")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BazaarHomeScreen(
@@ -150,8 +155,8 @@ fun BazaarHomeScreen(
                                     val catalogNames = listOf(item.marathiName, item.hindiName, item.englishName)
                                     names.any { savedName ->
                                         catalogNames.any { catalogName ->
-                                            normalized(savedName).isNotEmpty() &&
-                                                normalized(savedName) == normalized(catalogName)
+                                            normalizeComboIngredientName(savedName).isNotEmpty() &&
+                                                normalizeComboIngredientName(savedName) == normalizeComboIngredientName(catalogName)
                                         }
                                     }
                                 }
