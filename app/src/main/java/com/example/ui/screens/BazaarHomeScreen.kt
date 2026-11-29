@@ -1838,7 +1838,8 @@ private fun MealComboDialog(
 ) {
     var selectedId by remember { mutableStateOf<String?>(null) }
     var comboAmountText by remember { mutableStateOf("500") }
-    val comboAmountGrams = comboAmountText.toIntOrNull()?.takeIf { it in setOf(500, 1000, 2000) } ?: 0
+    var customWeightSelected by remember { mutableStateOf(false) }
+    val comboAmountGrams = comboAmountText.toIntOrNull()?.takeIf { if (customWeightSelected) it in 1..10000 else it in setOf(250, 500, 1000) } ?: 0
     val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language ?: "mr"
     val liveCatalogItems by ProduceCatalog.itemsFlow.collectAsState()
     val catalog = remember(produceItems, liveCatalogItems) {
@@ -1853,8 +1854,8 @@ private fun MealComboDialog(
     fun findProduct(names: List<String>): ProduceItem? = catalogIndex.find(names = names)
     fun comboQuantity(product: ProduceItem?, isMainIngredient: Boolean): Pair<Int, String> {
         val bunchUnit = product?.unitMarathi.orEmpty().let { it.contains("जुडी") || it.contains("जोडी") || it.contains("गड्डी") || it.contains("bunch", true) }
-        val count = when (comboAmountGrams) { 500 -> 2; 1000 -> 4; 2000 -> 6; else -> 0 }
-        val bunchCount = if (comboAmountGrams == 2000) 2 else 1
+        val count = when (comboAmountGrams) { 250 -> 1; 500 -> 2; 1000 -> 4; 2000 -> 6; else -> if (comboAmountGrams > 0) kotlin.math.ceil(comboAmountGrams / 250.0).toInt() else 0 }
+        val bunchCount = if (comboAmountGrams > 1000) kotlin.math.ceil(comboAmountGrams / 1000.0).toInt() else 1
         return when {
             bunchUnit -> bunchCount to "bunch"
             product?.isPieceBased == true -> count to "nos"
@@ -1882,8 +1883,8 @@ private fun MealComboDialog(
                         listOf(original.nameMr, original.nameHi, original.nameEn)
                     )
                     val quantity = when (original.unit) {
-                        "nos" -> when (comboAmountGrams) { 500 -> 2; 1000 -> 4; 2000 -> 6; else -> 0 }
-                        "bunch" -> if (comboAmountGrams == 2000) 2 else if (comboAmountGrams > 0) 1 else 0
+                        "nos" -> when (comboAmountGrams) { 250 -> 1; 500 -> 2; 1000 -> 4; 2000 -> 6; else -> if (comboAmountGrams > 0) kotlin.math.ceil(original.quantityGrams * comboAmountGrams / 500.0).toInt() else 0 }
+                        "bunch" -> if (comboAmountGrams > 1000) kotlin.math.ceil(comboAmountGrams / 1000.0).toInt() else if (comboAmountGrams > 0) 1 else 0
                         else -> (original.quantityGrams * comboAmountGrams / 500).coerceAtLeast(1)
                     }
                     original.copy(quantityGrams = quantity)
@@ -2055,10 +2056,16 @@ private fun MealComboDialog(
                         modifier = Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(14.dp))
                     )
                     Text(customerText("कॉम्बोचे वजन निवडा", "कॉम्बो का वजन चुनें", "Choose combo weight"), fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf("250 g" to "250", "500 g" to "500", "1 kg" to "1000").forEach { (label, grams) ->
+                            FilterChip(selected = !customWeightSelected && comboAmountText == grams, onClick = { customWeightSelected = false; comboAmountText = grams }, label = { Text(label, style = MaterialTheme.typography.labelSmall) }, modifier = Modifier.weight(1f))
+                        }
+                        FilterChip(selected = customWeightSelected, onClick = { customWeightSelected = true; comboAmountText = "" }, label = { Text(customerText("कस्टम", "कस्टम", "Custom"), style = MaterialTheme.typography.labelSmall) }, modifier = Modifier.weight(1f))
+                    }
                     OutlinedTextField(
                         value = comboAmountText,
-                        onValueChange = { value -> comboAmountText = value.filter { it.isDigit() }.take(4) },
-                        label = { Text(customerText("500, 1000 किंवा 2000 ग्रॅम", "500, 1000 या 2000 ग्राम", "500, 1000 or 2000 grams")) },
+                        onValueChange = { value -> if (customWeightSelected) comboAmountText = value.filter { it.isDigit() }.take(5) },
+                        label = { Text(if (customWeightSelected) customerText("स्वतःचे वजन (ग्रॅम)", "अपना वजन (ग्राम)", "Custom weight (grams)") else customerText("निवडलेले वजन (ग्रॅम)", "चुना हुआ वजन (ग्राम)", "Selected weight (grams)")) },
                         supportingText = { Text(if (comboAmountGrams > 0) customerText("$comboAmountGrams ग्रॅम कॉम्बोसाठी", "$comboAmountGrams ग्राम कॉम्बो", "For ${if (comboAmountGrams >= 1000) "${comboAmountGrams / 1000} kg" else "$comboAmountGrams g"} combo") else customerText("500, 1000 किंवा 2000 पैकी वजन टाका", "500, 1000 या 2000 में से वजन दर्ज करें", "Enter 500, 1000 or 2000")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
