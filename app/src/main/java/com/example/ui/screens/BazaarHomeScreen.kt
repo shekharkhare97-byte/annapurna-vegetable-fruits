@@ -2046,7 +2046,7 @@ private fun MealComboDialog(
                     )
                     Text(customerText("या कॉम्बोमध्ये मिळणाऱ्या भाज्या आणि प्रमाण", "इस कॉम्बो में शामिल सब्ज़ियाँ और मात्रा", "Vegetables and quantities included"), fontWeight = FontWeight.SemiBold)
                     }
-                    items(items = combo?.ingredients.orEmpty(), key = { ingredient: MealComboIngredient -> ingredient.productId }) { ingredient ->
+                    items(items = combo?.ingredients.orEmpty()) { ingredient ->
                         val product = catalog.firstOrNull { it.id == ingredient.productId }
                         val insufficientStock = product == null || product.stockQuantity <= 0.0
                         Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
