@@ -261,9 +261,10 @@ class StoreViewModel(
             .whereEqualTo("isVisible", true)
             .addSnapshotListener { snapshot, error ->
                 if (error != null || snapshot == null) return@addSnapshotListener
-                val products = snapshot.documents.mapNotNull { doc ->
+                // Keep hidden Admin products in the shared catalog for combo recipe resolution.
+                // Only visible products are exposed in the customer storefront.
+                val allCatalogProducts = snapshot.documents.mapNotNull { doc ->
                     val imageUrl = doc.getString("imageUrl")?.takeIf { it.isNotBlank() }
-                    if (doc.getBoolean("isVisible") != true) return@mapNotNull null
                     // Admin versions have used numeric and text stock values.
                     // Read the canonical stock field first, then compatible legacy aliases.
                     fun readStock(field: String): Double? = when (val value = doc.get(field)) {
@@ -337,8 +338,10 @@ class StoreViewModel(
                         catalogSection = catalogSection
                     )
                 }
-                ProduceCatalog.replaceFromAdmin(products)
-                _adminProducts.value = products
+                ProduceCatalog.replaceFromAdmin(allCatalogProducts)
+                _adminProducts.value = allCatalogProducts.filter { product ->
+                    snapshot.documents.firstOrNull { it.id == product.id }?.getBoolean("isVisible") == true
+                }
             }
 
         viewModelScope.launch {
