@@ -136,6 +136,32 @@ private fun comboIngredientAliases(value: String): Set<String> {
     return setOf(key) + group.orEmpty().map(::normalizeComboIngredientName)
 }
 
+private class ComboCatalogIndex(private val products: List<ProduceItem>) {
+    private val byId = products.associateBy { it.id }
+    private val productAliases: List<Set<String>> = products.map { product ->
+        listOf(product.id, product.marathiName, product.hindiName, product.englishName, product.englishKeywords)
+            .filter { it.isNotBlank() }
+            .flatMap { it.split(",", ";", "/", "|") }
+            .flatMap(::comboIngredientAliases)
+            .toSet()
+    }
+    private val firstProductForAlias: Map<String, Int> = buildMap {
+        productAliases.forEachIndexed { index, aliases ->
+            aliases.forEach { alias -> if (!containsKey(alias)) put(alias, index) }
+        }
+    }
+
+    fun find(savedProductId: String = "", names: List<String> = emptyList()): ProduceItem? {
+        if (savedProductId.isNotBlank()) byId[savedProductId]?.let { return it }
+        val keys = names.filter { it.isNotBlank() }
+            .flatMap { it.split(",", ";", "/", "|") }
+            .flatMap(::comboIngredientAliases)
+            .toSet()
+        val index = keys.mapNotNull(firstProductForAlias::get).minOrNull() ?: return null
+        return products.getOrNull(index)
+    }
+}
+
 private fun findComboCatalogProduct(
     products: List<ProduceItem>,
     savedProductId: String,
@@ -207,6 +233,7 @@ fun BazaarHomeScreen(
                 if (error == null && snapshot != null) {
                     val products = (produceItems + liveCatalogItems).groupBy { it.id }.values
                         .map { matches -> matches.maxByOrNull { it.stockQuantity } ?: matches.first() }
+                    val catalogIndex = ComboCatalogIndex(products)
                     val parsed = snapshot.documents.mapNotNull docLoop@ { doc ->
                         val raw = doc.get("ingredients") as? List<*> ?: return@docLoop null
                         val ingredients = raw.mapNotNull ingredientLoop@ { value ->
@@ -214,7 +241,7 @@ fun BazaarHomeScreen(
                             val savedProductId = fields["productId"]?.toString().orEmpty()
                             val names = listOf(fields["nameMr"], fields["nameHi"], fields["nameEn"])
                                 .mapNotNull { it?.toString()?.takeIf { value -> value.isNotBlank() } }
-                            val product = findComboCatalogProduct(products, savedProductId, names)
+                            val product = catalogIndex.find(savedProductId, names)
                             val productId = product?.id.orEmpty()
                             val quantity = (fields["quantityGrams"] as? Number)?.toInt()?.takeIf { it > 0 } ?: return@ingredientLoop null
                             // Keep the Admin combo visible even when an ingredient is not yet
@@ -1799,27 +1826,7 @@ private fun MealComboDialog(
         (produceItems + liveCatalogItems).groupBy { it.id }.values
             .map { matches -> matches.maxByOrNull { it.stockQuantity } ?: matches.first() }
     }
-    fun normalized(value: String): String = java.text.Normalizer
-        .normalize(value.trim().lowercase(), java.text.Normalizer.Form.NFKC)
-        .filterNot { it.code == 8204 || it.code == 8205 || it == '़' }
-        .replace(Regex("[\\s\\-_.]+"), "")
-    // Match against every Admin catalog identifier/name/keyword, not just display labels.
-    // This supports Marathi/Hindi/English spellings and legacy product IDs without
-    // creating fake "not listed" ingredients when the product is already in Firestore.
-    fun findProduct(names: List<String>): ProduceItem? {
-        val keys = names.filter { it.isNotBlank() }
-            .flatMap { it.split(",", ";", "/", "|") }
-            .map(::normalized)
-            .filter { it.isNotBlank() }
-            .toSet()
-        return catalog.firstOrNull { product ->
-            listOf(product.id, product.marathiName, product.hindiName, product.englishName, product.englishKeywords)
-                .filter { it.isNotBlank() }
-                .flatMap { it.split(",", ";", "/", "|") }
-                .map(::normalized)
-                .any { candidate -> candidate in keys }
-        }
-    }
+    val catalogIndex = remember(catalog) { ComboCatalogIndex(catalog) }
     fun comboQuantity(product: ProduceItem?, isMainIngredient: Boolean): Pair<Int, String> {
         val bunchUnit = product?.unitMarathi.orEmpty().let { it.contains("जुडी") || it.contains("जोडी") || it.contains("गड्डी") || it.contains("bunch", true) }
         val count = when (comboAmountGrams) { 500 -> 2; 1000 -> 4; 2000 -> 6; else -> 0 }
@@ -1846,8 +1853,7 @@ private fun MealComboDialog(
         if (adminCombos.isNotEmpty()) {
             adminCombos.mapNotNull { base ->
                 val ingredients = base.ingredients.map { original ->
-                    val product = findComboCatalogProduct(
-                        catalog,
+                    val product = catalogIndex.find(
                         original.productId.takeUnless { it.startsWith("missing-") }.orEmpty(),
                         listOf(original.nameMr, original.nameHi, original.nameEn)
                     )
@@ -1860,8 +1866,7 @@ private fun MealComboDialog(
                 }
                 if (comboAmountGrams == 0) return@mapNotNull null
                 val resolvedIngredients = ingredients.map { ingredient ->
-                    val product = findComboCatalogProduct(
-                        catalog,
+                    val product = catalogIndex.find(
                         ingredient.productId.takeUnless { it.startsWith("missing-") }.orEmpty(),
                         listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
                     )
