@@ -143,18 +143,21 @@ fun BazaarHomeScreen(
                         val ingredients = raw.mapNotNull ingredientLoop@ { value ->
                             val fields = value as? Map<*, *> ?: return@ingredientLoop null
                             val productId = fields["productId"]?.toString().orEmpty()
-                            val product = products.firstOrNull { it.id == productId } ?: return@ingredientLoop null
+                            val product = products.firstOrNull { it.id == productId }
                             val quantity = (fields["quantityGrams"] as? Number)?.toInt()?.takeIf { it > 0 } ?: return@ingredientLoop null
+                            // Keep the Admin combo visible even when an ingredient is not yet
+                            // mapped to the live catalog. Its uploaded combo photo and recipe
+                            // must not disappear just because one productId is unresolved.
                             MealComboIngredient(
                                 productId = productId,
-                                nameMr = product.marathiName,
-                                nameHi = product.hindiName,
-                                nameEn = product.englishName,
+                                nameMr = fields["nameMr"]?.toString()?.takeIf { it.isNotBlank() } ?: product?.marathiName.orEmpty(),
+                                nameHi = fields["nameHi"]?.toString()?.takeIf { it.isNotBlank() } ?: product?.hindiName.orEmpty(),
+                                nameEn = fields["nameEn"]?.toString()?.takeIf { it.isNotBlank() } ?: product?.englishName.orEmpty(),
                                 quantityGrams = quantity,
                                 unit = fields["unit"]?.toString() ?: "g"
                             )
                         }
-                        if (raw.isEmpty() || ingredients.size != raw.size) return@docLoop null
+                        if (raw.isEmpty() || ingredients.isEmpty()) return@docLoop null
                         MealComboPack(
                             id = doc.id,
                             nameMr = doc.getString("nameMr").orEmpty(),
