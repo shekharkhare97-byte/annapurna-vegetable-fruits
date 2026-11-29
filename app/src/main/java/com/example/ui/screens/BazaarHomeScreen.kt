@@ -2066,7 +2066,7 @@ private fun MealComboDialog(
                         value = comboAmountText,
                         onValueChange = { value -> if (customWeightSelected) comboAmountText = value.filter { it.isDigit() }.take(5) },
                         label = { Text(if (customWeightSelected) customerText("स्वतःचे वजन (ग्रॅम)", "अपना वजन (ग्राम)", "Custom weight (grams)") else customerText("निवडलेले वजन (ग्रॅम)", "चुना हुआ वजन (ग्राम)", "Selected weight (grams)")) },
-                        supportingText = { Text(if (comboAmountGrams > 0) customerText("$comboAmountGrams ग्रॅम कॉम्बोसाठी", "$comboAmountGrams ग्राम कॉम्बो", "For ${if (comboAmountGrams >= 1000) "${comboAmountGrams / 1000} kg" else "$comboAmountGrams g"} combo") else customerText("500, 1000 किंवा 2000 पैकी वजन टाका", "500, 1000 या 2000 में से वजन दर्ज करें", "Enter 500, 1000 or 2000")) },
+                        supportingText = { Text(if (comboAmountGrams > 0) customerText("$comboAmountGrams ग्रॅम कॉम्बोसाठी", "$comboAmountGrams ग्राम कॉम्बो", "For ${if (comboAmountGrams >= 1000) "${comboAmountGrams / 1000} kg" else "$comboAmountGrams g"} combo") else customerText("250 g, 500 g, 1 kg किंवा Custom वजन निवडा", "250 ग्राम, 500 ग्राम, 1 किलो या कस्टम वजन चुनें", "Choose 250 g, 500 g, 1 kg or enter custom grams")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
