@@ -110,6 +110,68 @@ private fun normalizeComboIngredientName(value: String): String = java.text.Norm
     .filterNot { it.code == 8204 || it.code == 8205 || it == '़' }
     .replace(Regex("[\\s\\-_.]+"), "")
 
+private fun comboIngredientAliases(value: String): Set<String> {
+    val key = normalizeComboIngredientName(value)
+    val groups = listOf(
+        setOf("onion", "kanda", "कांदा", "कांदा", "प्याज"),
+        setOf("potato", "batata", "बटाटा", "आलू"),
+        setOf("tomato", "टोमॅटो", "टमाटर"),
+        setOf("greenpeas", "peas", "मटार", "मटर", "वाटाणा"),
+        setOf("cabbage", "कोबी", "पत्तागोभी", "bandhgobhi"),
+        setOf("cauliflower", "फुलकोबी", "फूलगोभी"),
+        setOf("capsicum", "bellpepper", "ढोबळीमिरची", "शिमलामिर्च"),
+        setOf("coriander", "धनिया", "कोथिंबीर", "हराधनिया"),
+        setOf("greenchilli", "हरीमिर्च", "हिरवीमिरची"),
+        setOf("ginger", "आले", "अदरक"),
+        setOf("garlic", "लसूण", "लहसुन"),
+        setOf("lemon", "लिंबू", "नींबू"),
+        setOf("carrot", "गाजर"),
+        setOf("brinjal", "eggplant", "वांगी", "बैंगन"),
+        setOf("drumstick", "शेवगा", "सहजन"),
+        setOf("bottlegourd", "दुधीभोपळा", "लौकी"),
+        setOf("matki", "mothbeans", "मटकी"),
+        setOf("beans", "frenchbeans", "greenbeans", "बीन्स")
+    )
+    val group = groups.firstOrNull { aliases -> aliases.any { normalizeComboIngredientName(it) == key } }
+    return setOf(key) + group.orEmpty().map(::normalizeComboIngredientName)
+}
+
+private fun findComboCatalogProduct(
+    products: List<ProduceItem>,
+    savedProductId: String,
+    names: List<String>
+): ProduceItem? {
+    if (savedProductId.isNotBlank()) {
+        products.firstOrNull { it.id == savedProductId }?.let { return it }
+    }
+    val keys = names.filter { it.isNotBlank() }
+        .flatMap { it.split(",", ";", "/", "|") }
+        .flatMap(::comboIngredientAliases)
+        .toSet()
+    return products.firstOrNull { product ->
+        listOf(product.id, product.marathiName, product.hindiName, product.englishName, product.englishKeywords)
+            .filter { it.isNotBlank() }
+            .flatMap { it.split(",", ";", "/", "|") }
+            .flatMap(::comboIngredientAliases)
+            .any { it in keys }
+    }
+}
+
+private fun comboDishFallbackImageUrl(comboId: String): String = when (
+    comboId.lowercase().removePrefix("starter_").replace('_', '-').removePrefix("prebuilt-")
+) {
+    "pav-bhaji" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Pav-_bhaaji.JPG/640px-Pav-_bhaaji.JPG"
+    "misal-pav" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Misal_Pav_Thali.jpg/640px-Misal_Pav_Thali.jpg"
+    "sambar-mix" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Indian_Sambar.jpg/640px-Indian_Sambar.jpg"
+    "mix-veg" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Mixed_Vegetable_Curry.JPG/640px-Mixed_Vegetable_Curry.JPG"
+    "usal-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg/960px-Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg"
+    "veg-pulao-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Vegetable_Pulao.jpg/960px-Vegetable_Pulao.jpg"
+    "kanda-poha" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Kande_pohe.jpg/960px-Kande_pohe.jpg"
+    "aloo-paratha" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Aloo_Paratha.jpg/500px-Aloo_Paratha.jpg"
+    "veg-fried-rice" -> "https://upload.wikimedia.org/wikipedia/commons/f/f9/Veg_Fried_Rice_2026.jpg"
+    else -> ""
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BazaarHomeScreen(
@@ -142,7 +204,7 @@ fun BazaarHomeScreen(
             .whereEqualTo("active", true)
             .addSnapshotListener { snapshot, error ->
                 if (error == null && snapshot != null) {
-                    val products = (ProduceCatalog.items + produceItems).distinctBy { it.id }
+                    val products = (produceItems + ProduceCatalog.items).distinctBy { it.id }
                     val parsed = snapshot.documents.mapNotNull docLoop@ { doc ->
                         val raw = doc.get("ingredients") as? List<*> ?: return@docLoop null
                         val ingredients = raw.mapNotNull ingredientLoop@ { value ->
@@ -150,16 +212,7 @@ fun BazaarHomeScreen(
                             val savedProductId = fields["productId"]?.toString().orEmpty()
                             val names = listOf(fields["nameMr"], fields["nameHi"], fields["nameEn"])
                                 .mapNotNull { it?.toString()?.takeIf { value -> value.isNotBlank() } }
-                            val product = products.firstOrNull { it.id == savedProductId }
-                                ?: products.firstOrNull { item ->
-                                    val catalogNames = listOf(item.marathiName, item.hindiName, item.englishName)
-                                    names.any { savedName ->
-                                        catalogNames.any { catalogName ->
-                                            normalizeComboIngredientName(savedName).isNotEmpty() &&
-                                                normalizeComboIngredientName(savedName) == normalizeComboIngredientName(catalogName)
-                                        }
-                                    }
-                                }
+                            val product = findComboCatalogProduct(products, savedProductId, names)
                             val productId = product?.id.orEmpty()
                             val quantity = (fields["quantityGrams"] as? Number)?.toInt()?.takeIf { it > 0 } ?: return@ingredientLoop null
                             // Keep the Admin combo visible even when an ingredient is not yet
@@ -1907,9 +1960,9 @@ private fun MealComboDialog(
                             modifier = Modifier.width(124.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                if (item.imageUrl.isNotBlank()) {
+                                if (item.imageUrl.isNotBlank() || comboDishFallbackImageUrl(item.id).isNotBlank()) {
                                     AsyncImage(
-                                        model = item.imageUrl,
+                                        model = item.imageUrl.takeIf { it.isNotBlank() } ?: comboDishFallbackImageUrl(item.id),
                                         contentDescription = item.displayName(language),
                                         error = null,
                                         placeholder = null,
@@ -1944,8 +1997,8 @@ private fun MealComboDialog(
                 }
                 Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(combo?.displayName(language).orEmpty(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    if (!combo?.imageUrl.isNullOrBlank()) AsyncImage(
-                        model = combo?.imageUrl, contentDescription = combo?.displayName(language),
+                    if (combo != null && (combo.imageUrl.isNotBlank() || comboDishFallbackImageUrl(combo.id).isNotBlank())) AsyncImage(
+                        model = combo.imageUrl.takeIf { it.isNotBlank() } ?: comboDishFallbackImageUrl(combo.id), contentDescription = combo.displayName(language),
                          error = null,
                          placeholder = null,
                         contentScale = ContentScale.Crop,
