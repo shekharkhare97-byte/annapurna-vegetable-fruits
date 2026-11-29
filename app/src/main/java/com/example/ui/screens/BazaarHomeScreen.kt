@@ -1800,11 +1800,9 @@ private fun MealComboDialog(
                     unit = unit
                 )
             }
-            // Show only recipes whose every ingredient is present in the live/Admin catalog.
-            // This prevents customers from seeing incomplete combos with fake/missing products.
-            if (ingredients.any { ingredient -> catalog.none { it.id == ingredient.productId } }) {
-                return@mapNotNull null
-            }
+            // Keep every recipe visible even when some ingredients are not yet mapped
+            // in the live catalog. Missing ingredients remain clearly marked in the
+            // detail view and disable ordering until Admin maps the products.
             val price = ingredients.sumOf { ingredient ->
                 val product = catalog.firstOrNull { it.id == ingredient.productId }
                 ingredientPrice(product, ingredient)
