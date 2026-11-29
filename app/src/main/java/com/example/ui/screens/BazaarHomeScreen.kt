@@ -198,13 +198,15 @@ fun BazaarHomeScreen(
     onShareApp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val liveCatalogItems by ProduceCatalog.itemsFlow.collectAsState()
     val liveAdminCombos = remember { mutableStateOf<List<MealComboPack>>(emptyList()) }
-    DisposableEffect(produceItems) {
+    DisposableEffect(produceItems, liveCatalogItems) {
         val registration = FirebaseFirestore.getInstance().collection("mealCombos")
             .whereEqualTo("active", true)
             .addSnapshotListener { snapshot, error ->
                 if (error == null && snapshot != null) {
-                    val products = (produceItems + ProduceCatalog.items).distinctBy { it.id }
+                    val products = (produceItems + liveCatalogItems).groupBy { it.id }.values
+                        .map { matches -> matches.maxByOrNull { it.stockQuantity } ?: matches.first() }
                     val parsed = snapshot.documents.mapNotNull docLoop@ { doc ->
                         val raw = doc.get("ingredients") as? List<*> ?: return@docLoop null
                         val ingredients = raw.mapNotNull ingredientLoop@ { value ->
@@ -429,7 +431,8 @@ fun BazaarHomeScreen(
                 showMealCombos = false
             },
             onAddIngredient = { ingredient ->
-                val product = (ProduceCatalog.items + produceItems).firstOrNull { it.id == ingredient.productId }
+                val product = (produceItems + liveCatalogItems).filter { it.id == ingredient.productId }
+                    .maxByOrNull { it.stockQuantity }
                 if (product != null && product.stockQuantity > 0.0) {
                     if (ingredient.unit == "g") {
                         onAddToCart(product.id, ingredient.quantityGrams)
@@ -1792,8 +1795,10 @@ private fun MealComboDialog(
     var comboAmountText by remember { mutableStateOf("500") }
     val comboAmountGrams = comboAmountText.toIntOrNull()?.takeIf { it in setOf(500, 1000, 2000) } ?: 0
     val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language ?: "mr"
-    val catalog = remember(produceItems, ProduceCatalog.items) {
-        (produceItems + ProduceCatalog.items).distinctBy { it.id }
+    val liveCatalogItems by ProduceCatalog.itemsFlow.collectAsState()
+    val catalog = remember(produceItems, liveCatalogItems) {
+        (produceItems + liveCatalogItems).groupBy { it.id }.values
+            .map { matches -> matches.maxByOrNull { it.stockQuantity } ?: matches.first() }
     }
     fun normalized(value: String): String = java.text.Normalizer
         .normalize(value.trim().lowercase(), java.text.Normalizer.Form.NFKC)
