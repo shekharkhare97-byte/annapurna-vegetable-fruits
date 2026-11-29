@@ -160,13 +160,13 @@ private fun findComboCatalogProduct(
 private fun comboDishFallbackImageUrl(comboId: String): String = when (
     comboId.lowercase().removePrefix("starter_").replace('_', '-').removePrefix("prebuilt-")
 ) {
-    "pav-bhaji" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Pav-_bhaaji.JPG/640px-Pav-_bhaaji.JPG"
-    "misal-pav" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Misal_Pav_Thali.jpg/640px-Misal_Pav_Thali.jpg"
-    "sambar-mix" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Indian_Sambar.jpg/640px-Indian_Sambar.jpg"
-    "mix-veg" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Mixed_Vegetable_Curry.JPG/640px-Mixed_Vegetable_Curry.JPG"
-    "usal-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg/960px-Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg"
-    "veg-pulao-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Vegetable_Pulao.jpg/960px-Vegetable_Pulao.jpg"
-    "kanda-poha" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Kande_pohe.jpg/960px-Kande_pohe.jpg"
+    "pav-bhaji" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Pav-_bhaaji.JPG/330px-Pav-_bhaaji.JPG"
+    "misal-pav" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Misal_Pav_Thali.jpg/330px-Misal_Pav_Thali.jpg"
+    "sambar-mix" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Indian_Sambar.jpg/330px-Indian_Sambar.jpg"
+    "mix-veg" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Mixed_Vegetable_Curry.JPG/330px-Mixed_Vegetable_Curry.JPG"
+    "usal-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg/330px-Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg"
+    "veg-pulao-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Vegetable_Pulao.jpg/330px-Vegetable_Pulao.jpg"
+    "kanda-poha" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Kande_pohe.jpg/330px-Kande_pohe.jpg"
     "aloo-paratha" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Aloo_Paratha.jpg/500px-Aloo_Paratha.jpg"
     "veg-fried-rice" -> "https://upload.wikimedia.org/wikipedia/commons/f/f9/Veg_Fried_Rice_2026.jpg"
     else -> ""
@@ -1717,17 +1717,17 @@ private fun comboIngredientFallbackImageUrl(ingredient: MealComboIngredient): St
         listOf("matki", "moth beans", "मटकी").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Matki.JPG/330px-Matki.JPG"
         listOf("cabbage", "कोबी", "पत्ता गोभी", "bandh gobhi", "patta gobhi").any { text.contains(it) } ->
-            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Cabbage_vegetables.jpg/960px-Cabbage_vegetables.jpg"
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Cabbage_vegetables.jpg/330px-Cabbage_vegetables.jpg"
         listOf("peas", "मटार", "मटर").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Green_Peas.jpg/960px-Green_Peas.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Green_Peas.jpg/330px-Green_Peas.jpg"
         listOf("capsicum", "bell pepper", "ढोबळी मिरची", "शिमला मिर्च").any { text.contains(it) } ->
-            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Green_capsicum.jpg/960px-Green_capsicum.jpg"
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Green_capsicum.jpg/330px-Green_capsicum.jpg"
         listOf("ginger", "आले", "अदरक").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Ginger_Root_%28Zingiber_officinale%29.jpg/250px-Ginger_Root_%28Zingiber_officinale%29.jpg"
         listOf("garlic", "लसूण", "लहसुन").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Garlic_bulbs_and_cloves.jpg/330px-Garlic_bulbs_and_cloves.jpg"
         listOf("coriander", "कोथिंबीर", "धनिया").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Coriander_Leaves.jpg/960px-Coriander_Leaves.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Coriander_Leaves.jpg/330px-Coriander_Leaves.jpg"
         listOf("lemon", "लिंबू", "नींबू").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Lemon_fruit.jpg/330px-Lemon_fruit.jpg"
         listOf("green chilli", "green chili", "हिरवी मिरची", "हरी मिर्च").any { text.contains(it) } ->
@@ -1735,27 +1735,27 @@ private fun comboIngredientFallbackImageUrl(ingredient: MealComboIngredient): St
         listOf("drumstick", "शेवगा", "सहजन").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Drumsticks_or_Moringa.jpg/330px-Drumsticks_or_Moringa.jpg"
         listOf("bottle gourd", "दुधी भोपळा", "लौकी").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bottle_gourd_Vegetable.jpg/960px-Bottle_gourd_Vegetable.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bottle_gourd_Vegetable.jpg/330px-Bottle_gourd_Vegetable.jpg"
         listOf("cucumber", "काकडी", "खीरा").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Cucumber_fruit.jpg/960px-Cucumber_fruit.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Cucumber_fruit.jpg/330px-Cucumber_fruit.jpg"
         listOf("ridge gourd", "दोडका", "तुरई").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ridge_Gourd.jpg/960px-Ridge_Gourd.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ridge_Gourd.jpg/330px-Ridge_Gourd.jpg"
         listOf("bitter gourd", "कारले", "करेला").any { text.contains(it) } ->
-            "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg/960px-%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg"
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg/330px-%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg"
         listOf("fenugreek", "methi", "मेथी").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Methi_leaves.jpg/960px-Methi_leaves.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Methi_leaves.jpg/330px-Methi_leaves.jpg"
         listOf("pumpkin", "भोपळा", "कद्दू").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Pumpkin_vegetable.jpg/960px-Pumpkin_vegetable.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Pumpkin_vegetable.jpg/330px-Pumpkin_vegetable.jpg"
         listOf("grapes", "द्राक्षे", "अंगूर").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Grapes_fruit.jpg/330px-Grapes_fruit.jpg"
         listOf("orange", "संत्रे", "संतरा").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Oranges_%28fruits%29.jpg/960px-Oranges_%28fruits%29.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Oranges_%28fruits%29.jpg/330px-Oranges_%28fruits%29.jpg"
         listOf("guava", "पेरू", "अमरूद").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Guava_Fruit.jpg/500px-Guava_Fruit.jpg"
         listOf("papaya", "पपई", "पपीता").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Fresh_papaya_fruit.jpg/500px-Fresh_papaya_fruit.jpg"
         listOf("watermelon", "कलिंगड", "तरबूज").any { text.contains(it) } ->
-            "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Watermelon_fruit_image.jpg/960px-Watermelon_fruit_image.jpg"
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Watermelon_fruit_image.jpg/330px-Watermelon_fruit_image.jpg"
         listOf("french beans", "green beans", "beans", "फ्रेंच बीन्स", "बीन्स", "फली").any { text.contains(it) } ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Green_beans_in_a_pile.JPG/330px-Green_beans_in_a_pile.JPG"
         else -> null
@@ -1898,13 +1898,13 @@ private fun MealComboDialog(
             // Real dish photographs hosted on Wikimedia Commons. Each photo is
             // tied to its exact recipe; never reuse an unrelated product thumbnail.
             val dishPhotoUrl = when (slug) {
-                "pav-bhaji" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Pav-_bhaaji.JPG/640px-Pav-_bhaaji.JPG"
-                "misal-pav" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Misal_Pav_Thali.jpg/640px-Misal_Pav_Thali.jpg"
-                "sambar-mix" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Indian_Sambar.jpg/640px-Indian_Sambar.jpg"
-                "mix-veg" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Mixed_Vegetable_Curry.JPG/640px-Mixed_Vegetable_Curry.JPG"
-                "usal-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg/960px-Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg"
-                "veg-pulao-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Vegetable_Pulao.jpg/960px-Vegetable_Pulao.jpg"
-                "kanda-poha" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Kande_pohe.jpg/960px-Kande_pohe.jpg"
+                "pav-bhaji" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Pav-_bhaaji.JPG/330px-Pav-_bhaaji.JPG"
+                "misal-pav" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Misal_Pav_Thali.jpg/330px-Misal_Pav_Thali.jpg"
+                "sambar-mix" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Indian_Sambar.jpg/330px-Indian_Sambar.jpg"
+                "mix-veg" -> "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Mixed_Vegetable_Curry.JPG/330px-Mixed_Vegetable_Curry.JPG"
+                "usal-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg/330px-Matki_sprout_usal_chapati_ambehalad_pickel_taak_salad.jpg"
+                "veg-pulao-combo" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Vegetable_Pulao.jpg/330px-Vegetable_Pulao.jpg"
+                "kanda-poha" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Kande_pohe.jpg/330px-Kande_pohe.jpg"
                 "aloo-paratha" -> "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Aloo_Paratha.jpg/500px-Aloo_Paratha.jpg"
                 "veg-fried-rice" -> "https://upload.wikimedia.org/wikipedia/commons/f/f9/Veg_Fried_Rice_2026.jpg"
                 else -> ""
