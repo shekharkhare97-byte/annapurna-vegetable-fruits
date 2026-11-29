@@ -141,13 +141,14 @@ private fun comboIngredientAliases(value: String): Set<String> {
         setOf("beetroot", "beet", "बीट", "बिट"),
         setOf("curry leaves", "कढीपत्ता", "कड़ीपत्ता"),
         setOf("cucumber", "kakdi", "काकडी", "काकड़ी"),
-        setOf("ridge gourd", "turai", "दोडके", "गिलके"),
+        setOf("ridge gourd", "turai", "दोडके", "दोडका"),
+        setOf("sponge gourd", "gilke", "घोसाळे", "गिलके"),
         setOf("radish", "mooli", "मुळा"),
         setOf("fenugreek leaves", "methi", "मेथी"),
         setOf("dill", "shepu", "शेपू"),
         setOf("amaranth greens", "राजगिरा", "माठ"),
         setOf("tandulja", "तांदुळजा"),
-        setOf("pumpkin", "डांगर"),
+        // डांगर is exact-name-only until its local produce identity is confirmed.
         setOf("spring onion", "कांदापात"),
     )
     val group = groups.firstOrNull { aliases -> aliases.any { normalizeComboIngredientName(it) == key } }
