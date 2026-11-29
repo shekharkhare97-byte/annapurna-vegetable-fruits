@@ -142,8 +142,21 @@ fun BazaarHomeScreen(
                         val raw = doc.get("ingredients") as? List<*> ?: return@docLoop null
                         val ingredients = raw.mapNotNull ingredientLoop@ { value ->
                             val fields = value as? Map<*, *> ?: return@ingredientLoop null
-                            val productId = fields["productId"]?.toString().orEmpty()
-                            val product = products.firstOrNull { it.id == productId }
+                            val savedProductId = fields["productId"]?.toString().orEmpty()
+                            val names = listOf(fields["nameMr"], fields["nameHi"], fields["nameEn"])
+                                .mapNotNull { it?.toString()?.takeIf(String::isNotBlank) }
+                            val product = products.firstOrNull { it.id == savedProductId }
+                                ?: products.firstOrNull { item ->
+                                    val catalogNames = listOf(item.marathiName, item.hindiName, item.englishName)
+                                    names.any { savedName ->
+                                        catalogNames.any { catalogName ->
+                                            normalized(savedName) == normalized(catalogName) ||
+                                                normalized(savedName).contains(normalized(catalogName)) ||
+                                                normalized(catalogName).contains(normalized(savedName))
+                                        }
+                                    }
+                                }
+                            val productId = product?.id.orEmpty()
                             val quantity = (fields["quantityGrams"] as? Number)?.toInt()?.takeIf { it > 0 } ?: return@ingredientLoop null
                             // Keep the Admin combo visible even when an ingredient is not yet
                             // mapped to the live catalog. Its uploaded combo photo and recipe
@@ -1780,9 +1793,7 @@ private fun MealComboDialog(
                     }
                     original.copy(quantityGrams = quantity)
                 }
-                if (comboAmountGrams == 0 || ingredients.any { ingredient -> catalog.none { it.id == ingredient.productId } }) {
-                    return@mapNotNull null
-                }
+                if (comboAmountGrams == 0) return@mapNotNull null
                 val price = ingredients.sumOf { ingredient ->
                     val product = catalog.firstOrNull { it.id == ingredient.productId }
                     ingredientPrice(product, ingredient)
@@ -1839,14 +1850,11 @@ private fun MealComboDialog(
         }
     }
     val combo = combos.firstOrNull { it.id == selectedId } ?: combos.firstOrNull()
-    val missingIngredients = combo?.ingredients?.filter { ingredient ->
-        catalog.none { it.id == ingredient.productId }
-    }.orEmpty()
     // Any positive Admin stock is available for this combo. Ingredient quantity
     // is the selected combo weight ratio, not a threshold for hiding the ingredient.
     val outOfStockIngredients = combo?.ingredients?.filter { ingredient ->
         val product = catalog.firstOrNull { it.id == ingredient.productId }
-        product != null && product.stockQuantity <= 0.0
+        product == null || product.stockQuantity <= 0.0
     }.orEmpty()
     val availableCartIngredients = combo?.ingredients?.filter { ingredient ->
         val product = catalog.firstOrNull { it.id == ingredient.productId }
@@ -1864,7 +1872,7 @@ private fun MealComboDialog(
         ingredients = availableCartIngredients,
         priceRupees = kotlin.math.ceil(availableCartPrice)
     )
-    val canAdd = combo != null && comboAmountGrams > 0 && missingIngredients.isEmpty() && availableCartIngredients.isNotEmpty() && availableCartPrice > 0.0
+    val canAdd = combo != null && comboAmountGrams > 0 && availableCartIngredients.isNotEmpty() && availableCartPrice > 0.0
     Dialog(onDismissRequest = onDismiss) {
         Surface(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.88f), color = MaterialTheme.colorScheme.background, shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1951,7 +1959,7 @@ private fun MealComboDialog(
                     Text(customerText("या कॉम्बोमध्ये मिळणाऱ्या भाज्या आणि प्रमाण", "इस कॉम्बो में शामिल सब्ज़ियाँ और मात्रा", "Vegetables and quantities included"), fontWeight = FontWeight.SemiBold)
                     combo?.ingredients?.forEach { ingredient ->
                         val product = catalog.firstOrNull { it.id == ingredient.productId }
-                        val insufficientStock = product != null && product.stockQuantity <= 0.0
+                        val insufficientStock = product == null || product.stockQuantity <= 0.0
                         Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(ingredient.displayName(language), fontWeight = FontWeight.Medium)
@@ -2053,7 +2061,7 @@ private fun MealComboDialog(
                     }
                     Text(customerText("किंमत सध्याच्या भाजीपाल्याच्या दरानुसार मोजली आहे.", "कीमत मौजूदा सब्ज़ियों के दाम के अनुसार है।", "Price is calculated from current vegetable catalog rates."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (outOfStockIngredients.isNotEmpty() || missingIngredients.isNotEmpty()) {
+                if (outOfStockIngredients.isNotEmpty()) {
                     Text(
                         customerText(
                             "संपलेली भाजी उपलब्ध घटकांच्या ऑर्डरमध्ये समाविष्ट होणार नाही; बाकी कॉम्बो ऑर्डर करता येईल.",
