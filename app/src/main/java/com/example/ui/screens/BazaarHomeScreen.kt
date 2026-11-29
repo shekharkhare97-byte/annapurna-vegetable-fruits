@@ -1827,6 +1827,11 @@ private fun MealComboDialog(
             .map { matches -> matches.maxByOrNull { it.stockQuantity } ?: matches.first() }
     }
     val catalogIndex = remember(catalog) { ComboCatalogIndex(catalog) }
+    fun normalized(value: String): String = java.text.Normalizer
+        .normalize(value.trim().lowercase(), java.text.Normalizer.Form.NFKC)
+        .filterNot { it.code == 8204 || it.code == 8205 || it == '़' }
+        .replace(Regex("[\\s\\-_.]+"), "")
+    fun findProduct(names: List<String>): ProduceItem? = catalogIndex.find(names = names)
     fun comboQuantity(product: ProduceItem?, isMainIngredient: Boolean): Pair<Int, String> {
         val bunchUnit = product?.unitMarathi.orEmpty().let { it.contains("जुडी") || it.contains("जोडी") || it.contains("गड्डी") || it.contains("bunch", true) }
         val count = when (comboAmountGrams) { 500 -> 2; 1000 -> 4; 2000 -> 6; else -> 0 }
