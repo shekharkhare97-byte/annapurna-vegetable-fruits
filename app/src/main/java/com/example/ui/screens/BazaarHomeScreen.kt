@@ -138,13 +138,13 @@ fun BazaarHomeScreen(
             .addSnapshotListener { snapshot, error ->
                 if (error == null && snapshot != null) {
                     val products = (ProduceCatalog.items + produceItems).distinctBy { it.id }
-                    val parsed = snapshot.documents.mapNotNull { doc ->
-                        val raw = doc.get("ingredients") as? List<*> ?: return@mapNotNull null
-                        val ingredients = raw.mapNotNull { value ->
-                            val fields = value as? Map<*, *> ?: return@mapNotNull null
+                    val parsed = snapshot.documents.mapNotNull docLoop@ { doc ->
+                        val raw = doc.get("ingredients") as? List<*> ?: return@docLoop null
+                        val ingredients = raw.mapNotNull ingredientLoop@ { value ->
+                            val fields = value as? Map<*, *> ?: return@ingredientLoop null
                             val productId = fields["productId"]?.toString().orEmpty()
-                            val product = products.firstOrNull { it.id == productId } ?: return@mapNotNull null
-                            val quantity = (fields["quantityGrams"] as? Number)?.toInt()?.takeIf { it > 0 } ?: return@mapNotNull null
+                            val product = products.firstOrNull { it.id == productId } ?: return@ingredientLoop null
+                            val quantity = (fields["quantityGrams"] as? Number)?.toInt()?.takeIf { it > 0 } ?: return@ingredientLoop null
                             MealComboIngredient(
                                 productId = productId,
                                 nameMr = product.marathiName,
