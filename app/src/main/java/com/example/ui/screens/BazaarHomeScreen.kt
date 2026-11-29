@@ -131,6 +131,46 @@ fun BazaarHomeScreen(
     onShareApp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val liveAdminCombos = remember { mutableStateOf<List<MealComboPack>>(emptyList()) }
+    DisposableEffect(produceItems) {
+        val registration = FirebaseFirestore.getInstance().collection("mealCombos")
+            .whereEqualTo("active", true)
+            .addSnapshotListener { snapshot, error ->
+                if (error == null && snapshot != null) {
+                    val products = (ProduceCatalog.items + produceItems).distinctBy { it.id }
+                    val parsed = snapshot.documents.mapNotNull { doc ->
+                        val raw = doc.get("ingredients") as? List<*> ?: return@mapNotNull null
+                        val ingredients = raw.mapNotNull { value ->
+                            val fields = value as? Map<*, *> ?: return@mapNotNull null
+                            val productId = fields["productId"]?.toString().orEmpty()
+                            val product = products.firstOrNull { it.id == productId } ?: return@mapNotNull null
+                            val quantity = (fields["quantityGrams"] as? Number)?.toInt()?.takeIf { it > 0 } ?: return@mapNotNull null
+                            MealComboIngredient(
+                                productId = productId,
+                                nameMr = product.marathiName,
+                                nameHi = product.hindiName,
+                                nameEn = product.englishName,
+                                quantityGrams = quantity,
+                                unit = fields["unit"]?.toString() ?: "g"
+                            )
+                        }
+                        if (raw.isEmpty() || ingredients.size != raw.size) return@mapNotNull null
+                        MealComboPack(
+                            id = doc.id,
+                            nameMr = doc.getString("nameMr").orEmpty(),
+                            nameHi = doc.getString("nameHi").orEmpty(),
+                            nameEn = doc.getString("nameEn").orEmpty(),
+                            priceRupees = 0.0,
+                            ingredients = ingredients,
+                            imageUrl = doc.getString("imageUrl").orEmpty(),
+                            servings = 500
+                        )
+                    }
+                    liveAdminCombos.value = parsed
+                }
+            }
+        onDispose { registration.remove() }
+    }
     val qtyMap = remember(cartItems) {
         cartItems.groupBy { it.produce.id }.mapValues { (_, lines) -> lines.sumOf { it.quantity } }
     }
@@ -309,6 +349,7 @@ fun BazaarHomeScreen(
     if (showMealCombos) {
         MealComboDialog(
             produceItems = produceItems,
+            adminCombos = liveAdminCombos.value,
             onDismiss = { showMealCombos = false },
             onAddCombo = { combo ->
                 onAddComboToCart(combo)
@@ -1667,6 +1708,7 @@ private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
 @Composable
 private fun MealComboDialog(
     produceItems: List<ProduceItem>,
+    adminCombos: List<MealComboPack>,
     onDismiss: () -> Unit,
     onAddCombo: (MealComboPack) -> Unit,
     onAddIngredient: (MealComboIngredient) -> Unit
@@ -1721,8 +1763,29 @@ private fun MealComboDialog(
         "bunch" -> "${ingredient.quantityGrams} ${when (language) { "hi" -> "गुच्छा"; "en" -> "bunch"; else -> "जुडी" }}"
         else -> if (ingredient.quantityGrams >= 1000 && ingredient.quantityGrams % 1000 == 0) "${ingredient.quantityGrams / 1000} kg" else "${ingredient.quantityGrams} g"
     }
-    val combos = remember(catalog, comboAmountGrams) {
-        annapurnaMealCombos.mapNotNull { recipe ->
+    val combos = remember(catalog, comboAmountGrams, adminCombos) {
+        if (adminCombos.isNotEmpty()) {
+            adminCombos.mapNotNull { base ->
+                val ingredients = base.ingredients.map { original ->
+                    val product = catalog.firstOrNull { it.id == original.productId }
+                    val quantity = when (original.unit) {
+                        "nos" -> when (comboAmountGrams) { 500 -> 2; 1000 -> 4; 2000 -> 6; else -> 0 }
+                        "bunch" -> if (comboAmountGrams == 2000) 2 else if (comboAmountGrams > 0) 1 else 0
+                        else -> (original.quantityGrams * comboAmountGrams / 500).coerceAtLeast(1)
+                    }
+                    original.copy(quantityGrams = quantity)
+                }
+                if (comboAmountGrams == 0 || ingredients.any { ingredient -> catalog.none { it.id == ingredient.productId } }) {
+                    return@mapNotNull null
+                }
+                val price = ingredients.sumOf { ingredient ->
+                    val product = catalog.firstOrNull { it.id == ingredient.productId }
+                    ingredientPrice(product, ingredient)
+                }
+                base.copy(priceRupees = kotlin.math.ceil(price), ingredients = ingredients, servings = comboAmountGrams)
+            }
+        } else {
+            annapurnaMealCombos.mapNotNull { recipe ->
             val ingredients = recipe.ingredients.mapIndexed { index, (names, _) ->
                 val product = findProduct(names)
                 val (quantity, unit) = comboQuantity(product, index == 0)
@@ -1764,6 +1827,7 @@ private fun MealComboDialog(
                 servings = comboAmountGrams,
                 imageUrl = dishPhotoUrl
             )
+        }
         }
     }
     val combo = combos.firstOrNull { it.id == selectedId } ?: combos.firstOrNull()
