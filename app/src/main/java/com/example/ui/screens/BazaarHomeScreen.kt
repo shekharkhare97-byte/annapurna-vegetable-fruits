@@ -113,14 +113,15 @@ private fun normalizeComboIngredientName(value: String): String = java.text.Norm
 private fun comboIngredientAliases(value: String): Set<String> {
     val key = normalizeComboIngredientName(value)
     val groups = listOf(
-        setOf("onion", "kanda", "कांदा", "कांदा", "प्याज"),
-        setOf("potato", "batata", "बटाटा", "आलू"),
+        setOf("onion", "kanda", "कांदा", "प्याज", "onions"),
+        setOf("potato", "batata", "बटाटा", "आलू", "potatoes"),
         setOf("tomato", "टोमॅटो", "टमाटर"),
         setOf("greenpeas", "peas", "मटार", "मटर", "वाटाणा"),
-        setOf("cabbage", "कोबी", "पत्तागोभी", "bandhgobhi"),
-        setOf("cauliflower", "फुलकोबी", "फूलगोभी"),
-        setOf("capsicum", "bellpepper", "ढोबळीमिरची", "शिमलामिर्च"),
-        setOf("coriander", "धनिया", "कोथिंबीर", "हराधनिया"),
+        setOf("cabbage", "कोबी", "पत्तागोभी", "bandhgobhi", "patta gobhi"),
+        setOf("cauliflower", "फुलकोबी", "फूलगोभी", "फ्लॉवर", "flower"),
+        setOf("spinach", "पालक", "palak"),
+        setOf("coriander", "धनिया", "कोथिंबीर", "हराधनिया", "kothimbir"),
+        setOf("matki", "mothbeans", "मटकी", "मटकी उसळ"),
         setOf("greenchilli", "हरीमिर्च", "हिरवीमिरची"),
         setOf("ginger", "आले", "अदरक"),
         setOf("garlic", "लसूण", "लहसुन"),
