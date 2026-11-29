@@ -144,15 +144,14 @@ fun BazaarHomeScreen(
                             val fields = value as? Map<*, *> ?: return@ingredientLoop null
                             val savedProductId = fields["productId"]?.toString().orEmpty()
                             val names = listOf(fields["nameMr"], fields["nameHi"], fields["nameEn"])
-                                .mapNotNull { it?.toString()?.takeIf(String::isNotBlank) }
+                                .mapNotNull { it?.toString()?.takeIf { value -> value.isNotBlank() } }
                             val product = products.firstOrNull { it.id == savedProductId }
                                 ?: products.firstOrNull { item ->
                                     val catalogNames = listOf(item.marathiName, item.hindiName, item.englishName)
                                     names.any { savedName ->
                                         catalogNames.any { catalogName ->
-                                            normalized(savedName) == normalized(catalogName) ||
-                                                normalized(savedName).contains(normalized(catalogName)) ||
-                                                normalized(catalogName).contains(normalized(savedName))
+                                            normalized(savedName).isNotEmpty() &&
+                                                normalized(savedName) == normalized(catalogName)
                                         }
                                     }
                                 }
