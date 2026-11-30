@@ -219,8 +219,8 @@ class MainActivity : ComponentActivity(), PaymentResultWithDataListener {
         Firebase.appCheck.installAppCheckProviderFactory(
             PlayIntegrityAppCheckProviderFactory.getInstance()
         )
-        // Preload Razorpay checkout resources before the customer starts payment.
-        Checkout.preload(applicationContext)
+        // Razorpay Checkout is initialized only when the customer chooses online payment.
+        // Avoid doing payment SDK startup work on every ordinary app launch.
         enableEdgeToEdge()
         setContent {
             AnnapurnaTheme {
