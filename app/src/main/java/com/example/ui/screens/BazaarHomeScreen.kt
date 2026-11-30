@@ -158,7 +158,10 @@ private fun comboIngredientAliases(value: String): Set<String> {
 private class ComboCatalogIndex(private val products: List<ProduceItem>) {
     private val byId = products.associateBy { it.id }
     private val productAliases: List<Set<String>> = products.map { product ->
-        listOf(product.id, product.marathiName, product.hindiName, product.englishName, product.englishKeywords)
+        // Match only the product's identity fields. Search keywords are broad
+        // (e.g. "onion" can be a keyword for spring onion) and must never map
+        // कांदापात to the bulb-onion catalog photo.
+        listOf(product.id, product.marathiName, product.hindiName, product.englishName)
             .filter { it.isNotBlank() }
             .flatMap { it.split(",", ";", "/", "|") }
             .flatMap(::comboIngredientAliases)
@@ -171,13 +174,15 @@ private class ComboCatalogIndex(private val products: List<ProduceItem>) {
     }
 
     fun find(savedProductId: String = "", names: List<String> = emptyList()): ProduceItem? {
-        if (savedProductId.isNotBlank()) byId[savedProductId]?.let { return it }
         val keys = names.filter { it.isNotBlank() }
             .flatMap { it.split(",", ";", "/", "|") }
             .flatMap(::comboIngredientAliases)
             .toSet()
-        val index = keys.mapNotNull(firstProductForAlias::get).minOrNull() ?: return null
-        return products.getOrNull(index)
+        // Ingredient names take priority over stored IDs: older Admin records may
+        // contain an incorrect productId, while the localized name is authoritative.
+        val index = keys.mapNotNull(firstProductForAlias::get).minOrNull()
+        if (index != null) return products.getOrNull(index)
+        return if (keys.isEmpty()) byId[savedProductId] else null
     }
 }
 
@@ -186,20 +191,19 @@ private fun findComboCatalogProduct(
     savedProductId: String,
     names: List<String>
 ): ProduceItem? {
-    if (savedProductId.isNotBlank()) {
-        products.firstOrNull { it.id == savedProductId }?.let { return it }
-    }
     val keys = names.filter { it.isNotBlank() }
         .flatMap { it.split(",", ";", "/", "|") }
         .flatMap(::comboIngredientAliases)
         .toSet()
-    return products.firstOrNull { product ->
-        listOf(product.id, product.marathiName, product.hindiName, product.englishName, product.englishKeywords)
+    val nameMatch = products.firstOrNull { product ->
+        listOf(product.id, product.marathiName, product.hindiName, product.englishName)
             .filter { it.isNotBlank() }
             .flatMap { it.split(",", ";", "/", "|") }
             .flatMap(::comboIngredientAliases)
             .any { it in keys }
     }
+    if (nameMatch != null) return nameMatch
+    return if (keys.isEmpty()) products.firstOrNull { it.id == savedProductId } else null
 }
 
 private fun comboDishFallbackImageUrl(comboId: String): String = when (
