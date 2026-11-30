@@ -1756,53 +1756,57 @@ private val annapurnaMealCombos = listOf(
 
 
 private fun comboIngredientFallbackImageUrl(ingredient: MealComboIngredient): String? {
-    val text = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
-        .joinToString(" ").lowercase()
+    val ingredientNames = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
+        .filter { it.isNotBlank() }
+    val ingredientAliases = ingredientNames.flatMap(::comboIngredientAliases).toSet()
+    fun matches(vararg candidates: String): Boolean = candidates.any { candidate ->
+        comboIngredientAliases(candidate).any { it in ingredientAliases }
+    }
     // Exact, verified Wikimedia thumbnail URLs for ingredients without bundled local photos.
     return when {
-        listOf("matki", "moth beans", "मटकी").any { text.contains(it) } ->
+        matches("matki", "moth beans", "मटकी") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Matki.JPG/330px-Matki.JPG"
-        listOf("cabbage", "कोबी", "पत्ता गोभी", "bandh gobhi", "patta gobhi").any { text.contains(it) } ->
+        matches("cabbage", "कोबी", "पत्ता गोभी", "bandh gobhi", "patta gobhi") ->
             "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Cabbage_vegetables.jpg/330px-Cabbage_vegetables.jpg"
-        listOf("peas", "मटार", "मटर").any { text.contains(it) } ->
+        matches("peas", "मटार", "मटर") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Green_Peas.jpg/330px-Green_Peas.jpg"
-        listOf("capsicum", "bell pepper", "ढोबळी मिरची", "शिमला मिर्च").any { text.contains(it) } ->
+        matches("capsicum", "bell pepper", "ढोबळी मिरची", "शिमला मिर्च") ->
             "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Green_capsicum.jpg/330px-Green_capsicum.jpg"
-        listOf("ginger", "आले", "अदरक").any { text.contains(it) } ->
+        matches("ginger", "आले", "अदरक") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Ginger_Root_%28Zingiber_officinale%29.jpg/250px-Ginger_Root_%28Zingiber_officinale%29.jpg"
-        listOf("garlic", "लसूण", "लहसुन").any { text.contains(it) } ->
+        matches("garlic", "लसूण", "लहसुन") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Garlic_bulbs_and_cloves.jpg/330px-Garlic_bulbs_and_cloves.jpg"
-        listOf("coriander", "कोथिंबीर", "धनिया").any { text.contains(it) } ->
+        matches("coriander", "कोथिंबीर", "धनिया") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Coriander_Leaves.jpg/330px-Coriander_Leaves.jpg"
-        listOf("lemon", "लिंबू", "नींबू").any { text.contains(it) } ->
+        matches("lemon", "लिंबू", "नींबू") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Lemon_fruit.jpg/330px-Lemon_fruit.jpg"
-        listOf("green chilli", "green chili", "हिरवी मिरची", "हरी मिर्च").any { text.contains(it) } ->
+        matches("green chilli", "green chili", "हिरवी मिरची", "हरी मिर्च") ->
             "https://upload.wikimedia.org/wikipedia/commons/8/84/Green_chilli.jpg"
-        listOf("drumstick", "शेवगा", "सहजन").any { text.contains(it) } ->
+        matches("drumstick", "शेवगा", "सहजन") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Drumsticks_or_Moringa.jpg/330px-Drumsticks_or_Moringa.jpg"
-        listOf("bottle gourd", "दुधी भोपळा", "लौकी").any { text.contains(it) } ->
+        matches("bottle gourd", "दुधी भोपळा", "लौकी") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bottle_gourd_Vegetable.jpg/330px-Bottle_gourd_Vegetable.jpg"
-        listOf("cucumber", "काकडी", "खीरा").any { text.contains(it) } ->
+        matches("cucumber", "काकडी", "खीरा") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Cucumber_fruit.jpg/330px-Cucumber_fruit.jpg"
-        listOf("ridge gourd", "दोडका", "तुरई").any { text.contains(it) } ->
+        matches("ridge gourd", "दोडका", "तुरई") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ridge_Gourd.jpg/330px-Ridge_Gourd.jpg"
-        listOf("bitter gourd", "कारले", "करेला").any { text.contains(it) } ->
+        matches("bitter gourd", "कारले", "करेला") ->
             "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg/330px-%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%B2%E0%A5%80_Bitter_gourd.jpg"
-        listOf("fenugreek", "methi", "मेथी").any { text.contains(it) } ->
+        matches("fenugreek", "methi", "मेथी") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Methi_leaves.jpg/330px-Methi_leaves.jpg"
-        listOf("pumpkin", "भोपळा", "कद्दू").any { text.contains(it) } ->
+        matches("pumpkin", "भोपळा", "कद्दू") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Pumpkin_vegetable.jpg/330px-Pumpkin_vegetable.jpg"
-        listOf("grapes", "द्राक्षे", "अंगूर").any { text.contains(it) } ->
+        matches("grapes", "द्राक्षे", "अंगूर") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Grapes_fruit.jpg/330px-Grapes_fruit.jpg"
-        listOf("orange", "संत्रे", "संतरा").any { text.contains(it) } ->
+        matches("orange", "संत्रे", "संतरा") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Oranges_%28fruits%29.jpg/330px-Oranges_%28fruits%29.jpg"
-        listOf("guava", "पेरू", "अमरूद").any { text.contains(it) } ->
+        matches("guava", "पेरू", "अमरूद") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Guava_Fruit.jpg/500px-Guava_Fruit.jpg"
-        listOf("papaya", "पपई", "पपीता").any { text.contains(it) } ->
+        matches("papaya", "पपई", "पपीता") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Fresh_papaya_fruit.jpg/500px-Fresh_papaya_fruit.jpg"
-        listOf("watermelon", "कलिंगड", "तरबूज").any { text.contains(it) } ->
+        matches("watermelon", "कलिंगड", "तरबूज") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Watermelon_fruit_image.jpg/330px-Watermelon_fruit_image.jpg"
-        listOf("french beans", "green beans", "beans", "फ्रेंच बीन्स", "बीन्स", "फली").any { text.contains(it) } ->
+        matches("french beans", "green beans", "beans", "फ्रेंच बीन्स", "बीन्स", "फली") ->
             "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Green_beans_in_a_pile.JPG/330px-Green_beans_in_a_pile.JPG"
         else -> null
     }
@@ -1812,22 +1816,49 @@ private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
     val text = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
         .joinToString(" ").lowercase()
     return when {
-        listOf("potato", "बटाटा", "आलू").any { text.contains(it) } -> R.drawable.img_prod_potato
-        listOf("tomato", "टोमॅटो", "टमाटर").any { text.contains(it) } -> R.drawable.img_prod_tomato
-        listOf("onion", "कांदा", "प्याज").any { text.contains(it) } -> R.drawable.img_prod_onion
-        listOf("carrot", "गाजर").any { text.contains(it) } -> R.drawable.img_prod_carrot
-        listOf("cauliflower", "फुलकोबी", "फूलगोभी").any { text.contains(it) } -> R.drawable.img_prod_cauliflower
-        listOf("brinjal", "eggplant", "वांगी", "बैंगन").any { text.contains(it) } -> R.drawable.img_prod_brinjal
-        listOf("spinach", "पालक").any { text.contains(it) } -> R.drawable.img_prod_spinach
-        listOf("okra", "भेंडी", "भिंडी").any { text.contains(it) } -> R.drawable.img_prod_okra
-        listOf("apple", "सफरचंद", "सेब").any { text.contains(it) } -> R.drawable.img_prod_apple
-        listOf("banana", "केळी", "केला").any { text.contains(it) } -> R.drawable.img_prod_banana
-        listOf("mango", "आंबा", "आम").any { text.contains(it) } -> R.drawable.img_prod_mango
-        listOf("pomegranate", "डाळिंब", "अनार").any { text.contains(it) } -> R.drawable.img_prod_pomegranate
+        matches("potato", "बटाटा", "आलू") -> R.drawable.img_prod_potato
+        matches("tomato", "टोमॅटो", "टमाटर") -> R.drawable.img_prod_tomato
+        matches("onion", "कांदा", "प्याज") -> R.drawable.img_prod_onion
+        matches("carrot", "गाजर") -> R.drawable.img_prod_carrot
+        matches("cauliflower", "फुलकोबी", "फूलगोभी") -> R.drawable.img_prod_cauliflower
+        matches("brinjal", "eggplant", "वांगी", "बैंगन") -> R.drawable.img_prod_brinjal
+        matches("spinach", "पालक") -> R.drawable.img_prod_spinach
+        matches("okra", "भेंडी", "भिंडी") -> R.drawable.img_prod_okra
+        matches("apple", "सफरचंद", "सेब") -> R.drawable.img_prod_apple
+        matches("banana", "केळी", "केला") -> R.drawable.img_prod_banana
+        matches("mango", "आंबा", "आम") -> R.drawable.img_prod_mango
+        matches("pomegranate", "डाळिंब", "अनार") -> R.drawable.img_prod_pomegranate
         else -> 0
     }
 }
 
+
+private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
+    val ingredientNames = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
+        .filter { it.isNotBlank() }
+    val ingredientAliases = ingredientNames.flatMap(::comboIngredientAliases).toSet()
+    fun matches(vararg candidates: String): Boolean = candidates.any { candidate ->
+        comboIngredientAliases(candidate).any { it in ingredientAliases }
+    }
+    return when {
+        matches("potato", "बटाटा", "आलू") -> R.drawable.img_prod_potato
+        matches("tomato", "टोमॅटो", "टमाटर") -> R.drawable.img_prod_tomato
+        // Exact aliases keep कांदा (onion) separate from कांदापात (spring onion).
+        matches("onion", "kanda", "कांदा", "प्याज") -> R.drawable.img_prod_onion
+        matches("carrot", "गाजर") -> R.drawable.img_prod_carrot
+        matches("cauliflower", "फुलकोबी", "फूलगोभी") -> R.drawable.img_prod_cauliflower
+        matches("brinjal", "eggplant", "वांगी", "बैंगन") -> R.drawable.img_prod_brinjal
+        matches("spinach", "पालक") -> R.drawable.img_prod_spinach
+        matches("okra", "भेंडी", "भिंडी") -> R.drawable.img_prod_okra
+        matches("apple", "सफरचंद", "सेब") -> R.drawable.img_prod_apple
+        matches("banana", "केळी", "केला") -> R.drawable.img_prod_banana
+        matches("mango", "आंबा", "आम") -> R.drawable.img_prod_mango
+        matches("pomegranate", "डाळिंब", "अनार") -> R.drawable.img_prod_pomegranate
+        // No unrelated local image exists for spring onion; let the UI show unavailable
+        // instead of incorrectly displaying the bulb onion photo.
+        else -> 0
+    }
+}
 @Composable
 private fun MealComboDialog(
     produceItems: List<ProduceItem>,
