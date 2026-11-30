@@ -73,6 +73,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -104,6 +105,7 @@ import com.example.data.model.MealComboPack
 import com.example.data.model.ProduceItem
 import com.example.data.repository.CartLineItem
 import com.example.util.MarathiFormatters
+import kotlinx.coroutines.delay
 
 private fun normalizeComboIngredientName(value: String): String = java.text.Normalizer
     .normalize(value.trim().lowercase(), java.text.Normalizer.Form.NFKC)
@@ -249,12 +251,15 @@ fun BazaarHomeScreen(
 ) {
     val liveCatalogItems by ProduceCatalog.itemsFlow.collectAsState()
     val liveAdminCombos = remember { mutableStateOf<List<MealComboPack>>(emptyList()) }
-    DisposableEffect(produceItems, liveCatalogItems) {
+    // Keep the Firestore subscription stable while always parsing with the latest catalog.
+    val currentCatalogInputs by rememberUpdatedState(produceItems to liveCatalogItems)
+    DisposableEffect(Unit) {
         val registration = FirebaseFirestore.getInstance().collection("mealCombos")
             .whereEqualTo("active", true)
             .addSnapshotListener { snapshot, error ->
                 if (error == null && snapshot != null) {
-                    val products = (produceItems + liveCatalogItems).groupBy { it.id }.values
+                    val (currentProduceItems, currentLiveCatalogItems) = currentCatalogInputs
+                    val products = (currentProduceItems + currentLiveCatalogItems).groupBy { it.id }.values
                         .map { matches -> matches.maxByOrNull { it.stockQuantity } ?: matches.first() }
                     val catalogIndex = ComboCatalogIndex(products)
                     val parsed = snapshot.documents.mapNotNull docLoop@ { doc ->
@@ -974,16 +979,23 @@ private fun SearchAndFilterBar(
     onSearchQueryChange: (String) -> Unit,
     onSelectCategory: (ProduceCategory) -> Unit
 ) {
-    val allCount = ProduceCatalog.items.size
-    val vegCount = ProduceCatalog.items.count { it.category == ProduceCategory.VEGETABLE }
-    val fruitCount = ProduceCatalog.items.count { it.category == ProduceCategory.FRUIT }
-    val suggestions = remember(searchQuery, ProduceCatalog.items) {
-        if (searchQuery.isBlank()) emptyList()
-        else ProduceCatalog.items.filter { item ->
-            item.displayName().contains(searchQuery.trim(), ignoreCase = true) ||
-                item.englishKeywords.contains(searchQuery.trim(), ignoreCase = true) ||
-                item.englishName.contains(searchQuery.trim(), ignoreCase = true) ||
-                item.hindiName.contains(searchQuery.trim(), ignoreCase = true)
+    val catalogItems = remember { ProduceCatalog.items }
+    val allCount = catalogItems.size
+    val vegCount = remember(catalogItems) { catalogItems.count { it.category == ProduceCategory.VEGETABLE } }
+    val fruitCount = remember(catalogItems) { catalogItems.count { it.category == ProduceCategory.FRUIT } }
+    var suggestionQuery by remember { mutableStateOf(searchQuery) }
+    LaunchedEffect(searchQuery) {
+        delay(180)
+        suggestionQuery = searchQuery
+    }
+    val suggestions = remember(suggestionQuery, catalogItems) {
+        val query = suggestionQuery.trim()
+        if (query.isBlank()) emptyList()
+        else catalogItems.filter { item ->
+            item.displayName().contains(query, ignoreCase = true) ||
+                item.englishKeywords.contains(query, ignoreCase = true) ||
+                item.englishName.contains(query, ignoreCase = true) ||
+                item.hindiName.contains(query, ignoreCase = true)
         }.take(5)
     }
 
@@ -1189,33 +1201,28 @@ fun ProducePhoto(
     val ingredient = fallbackIngredientFor(item)
     val localFallbackRes = item.imageRes.takeIf { it != 0 } ?: comboIngredientFallbackImage(ingredient)
     val remoteFallbackUrl = comboIngredientFallbackImageUrl(ingredient)
+    val imageModel = item.imageUrl?.takeIf { it.isNotBlank() } ?: remoteFallbackUrl
     Box(modifier.background(Color(0xFFEAF4E9))) {
-        when {
-            localFallbackRes != 0 -> Image(
+        if (!imageModel.isNullOrBlank()) {
+            AsyncImage(
+                model = imageModel,
+                contentDescription = item.displayName(),
+                contentScale = contentScale,
+                placeholder = localFallbackRes.takeIf { it != 0 }?.let { painterResource(it) },
+                error = localFallbackRes.takeIf { it != 0 }?.let { painterResource(it) },
+                modifier = Modifier.fillMaxSize().alpha(alpha)
+            )
+        } else if (localFallbackRes != 0) {
+            Image(
                 painter = painterResource(localFallbackRes),
                 contentDescription = item.displayName(),
                 contentScale = contentScale,
                 modifier = Modifier.fillMaxSize().alpha(alpha)
             )
-            !remoteFallbackUrl.isNullOrBlank() -> AsyncImage(
-                model = remoteFallbackUrl,
-                contentDescription = item.displayName(),
-                contentScale = contentScale,
-                modifier = Modifier.fillMaxSize().alpha(alpha)
-            )
-            else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        } else {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("🥬", style = MaterialTheme.typography.headlineLarge)
             }
-        }
-        // Keep the verified Admin-uploaded photo on top; if it fails, the exact
-        // local/Commons fallback underneath remains visible instead of a wrong hero image.
-        if (!item.imageUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = item.imageUrl,
-                contentDescription = item.displayName(),
-                contentScale = contentScale,
-                modifier = Modifier.fillMaxSize().alpha(alpha)
-            )
         }
     }
 }

@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -202,9 +203,12 @@ class StoreViewModel(
     private val _adminProducts = MutableStateFlow<List<ProduceItem>>(emptyList())
     val allProducts: StateFlow<List<ProduceItem>> = _adminProducts.asStateFlow()
 
+    // Debounce only the search stream, not category/catalog updates. This avoids
+    // re-running fuzzy multilingual matching for every keystroke while keeping
+    // the text field itself immediately responsive.
     val filteredProduce: StateFlow<List<ProduceItem>> = combine(
         _selectedCategory,
-        _searchQuery,
+        _searchQuery.debounce(180),
         _adminProducts
     ) { category, rawQuery, products ->
         val query = rawQuery.trim().lowercase(java.util.Locale.ROOT)
