@@ -1813,27 +1813,6 @@ private fun comboIngredientFallbackImageUrl(ingredient: MealComboIngredient): St
 }
 
 private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
-    val text = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
-        .joinToString(" ").lowercase()
-    return when {
-        matches("potato", "बटाटा", "आलू") -> R.drawable.img_prod_potato
-        matches("tomato", "टोमॅटो", "टमाटर") -> R.drawable.img_prod_tomato
-        matches("onion", "कांदा", "प्याज") -> R.drawable.img_prod_onion
-        matches("carrot", "गाजर") -> R.drawable.img_prod_carrot
-        matches("cauliflower", "फुलकोबी", "फूलगोभी") -> R.drawable.img_prod_cauliflower
-        matches("brinjal", "eggplant", "वांगी", "बैंगन") -> R.drawable.img_prod_brinjal
-        matches("spinach", "पालक") -> R.drawable.img_prod_spinach
-        matches("okra", "भेंडी", "भिंडी") -> R.drawable.img_prod_okra
-        matches("apple", "सफरचंद", "सेब") -> R.drawable.img_prod_apple
-        matches("banana", "केळी", "केला") -> R.drawable.img_prod_banana
-        matches("mango", "आंबा", "आम") -> R.drawable.img_prod_mango
-        matches("pomegranate", "डाळिंब", "अनार") -> R.drawable.img_prod_pomegranate
-        else -> 0
-    }
-}
-
-
-private fun comboIngredientFallbackImage(ingredient: MealComboIngredient): Int {
     val ingredientNames = listOf(ingredient.nameMr, ingredient.nameHi, ingredient.nameEn)
         .filter { it.isNotBlank() }
     val ingredientAliases = ingredientNames.flatMap(::comboIngredientAliases).toSet()
