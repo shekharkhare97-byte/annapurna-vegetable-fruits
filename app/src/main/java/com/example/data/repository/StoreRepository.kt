@@ -45,6 +45,9 @@ class StoreRepository(private val storeDao: StoreDao) {
         storeDao.observeCartItems(),
         ProduceCatalog.itemsFlow
     ) { entities, products ->
+        // Build one catalog lookup per catalog emission instead of scanning the full
+        // product list once for every cart row when the cart screen is opened/refreshed.
+        val productsById = products.associateBy { it.id }
         entities.mapNotNull { entity ->
             val combo = entity.comboDataJson?.let { MealComboPack.fromJson(it) }
             if (combo != null && entity.quantity > 0) {
@@ -66,7 +69,7 @@ class StoreRepository(private val storeDao: StoreDao) {
                 )
                 CartLineItem(produce = produce, quantity = entity.quantity, weightGrams = 0, combo = combo, storedCartLineId = entity.cartLineId)
             } else {
-                val produce = products.firstOrNull { it.id == entity.produceId }
+                val produce = productsById[entity.produceId]
                 if (produce != null && entity.quantity > 0 && !produce.isOutOfStock) {
                     CartLineItem(produce = produce, quantity = entity.quantity, weightGrams = entity.weightGrams)
                 } else null
