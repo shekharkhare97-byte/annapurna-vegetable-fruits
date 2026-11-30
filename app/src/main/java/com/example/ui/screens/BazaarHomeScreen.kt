@@ -105,6 +105,7 @@ import com.example.data.model.MealComboPack
 import com.example.data.model.ProduceItem
 import com.example.data.repository.CartLineItem
 import com.example.util.MarathiFormatters
+import kotlinx.coroutines.delay
 
 private fun normalizeComboIngredientName(value: String): String = java.text.Normalizer
     .normalize(value.trim().lowercase(), java.text.Normalizer.Form.NFKC)
@@ -978,16 +979,23 @@ private fun SearchAndFilterBar(
     onSearchQueryChange: (String) -> Unit,
     onSelectCategory: (ProduceCategory) -> Unit
 ) {
-    val allCount = ProduceCatalog.items.size
-    val vegCount = ProduceCatalog.items.count { it.category == ProduceCategory.VEGETABLE }
-    val fruitCount = ProduceCatalog.items.count { it.category == ProduceCategory.FRUIT }
-    val suggestions = remember(searchQuery, ProduceCatalog.items) {
-        if (searchQuery.isBlank()) emptyList()
-        else ProduceCatalog.items.filter { item ->
-            item.displayName().contains(searchQuery.trim(), ignoreCase = true) ||
-                item.englishKeywords.contains(searchQuery.trim(), ignoreCase = true) ||
-                item.englishName.contains(searchQuery.trim(), ignoreCase = true) ||
-                item.hindiName.contains(searchQuery.trim(), ignoreCase = true)
+    val catalogItems = remember { ProduceCatalog.items }
+    val allCount = catalogItems.size
+    val vegCount = remember(catalogItems) { catalogItems.count { it.category == ProduceCategory.VEGETABLE } }
+    val fruitCount = remember(catalogItems) { catalogItems.count { it.category == ProduceCategory.FRUIT } }
+    var suggestionQuery by remember { mutableStateOf(searchQuery) }
+    LaunchedEffect(searchQuery) {
+        delay(180)
+        suggestionQuery = searchQuery
+    }
+    val suggestions = remember(suggestionQuery, catalogItems) {
+        val query = suggestionQuery.trim()
+        if (query.isBlank()) emptyList()
+        else catalogItems.filter { item ->
+            item.displayName().contains(query, ignoreCase = true) ||
+                item.englishKeywords.contains(query, ignoreCase = true) ||
+                item.englishName.contains(query, ignoreCase = true) ||
+                item.hindiName.contains(query, ignoreCase = true)
         }.take(5)
     }
 
