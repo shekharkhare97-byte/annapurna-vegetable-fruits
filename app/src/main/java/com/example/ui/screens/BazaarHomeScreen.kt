@@ -1908,7 +1908,7 @@ private fun MealComboDialog(
     val combos = remember(catalog, comboAmountGrams, adminCombos) {
         if (adminCombos.isNotEmpty()) {
             adminCombos.mapNotNull { base ->
-                val ingredients = base.ingredients.map { original ->
+                val ingredients = base.ingredients.mapIndexed { index, original ->
                     val product = catalogIndex.find(
                         original.productId.takeUnless { it.startsWith("missing-") }.orEmpty(),
                         listOf(original.nameMr, original.nameHi, original.nameEn)
@@ -1916,7 +1916,10 @@ private fun MealComboDialog(
                     val quantity = when (original.unit) {
                         "nos" -> when (comboAmountGrams) { 250 -> 1; 500 -> 2; 1000 -> 4; 2000 -> 6; else -> if (comboAmountGrams > 0) kotlin.math.ceil(original.quantityGrams * comboAmountGrams / 500.0).toInt() else 0 }
                         "bunch" -> if (comboAmountGrams > 1000) kotlin.math.ceil(comboAmountGrams / 1000.0).toInt() else if (comboAmountGrams > 0) 1 else 0
-                        else -> (original.quantityGrams * comboAmountGrams / 500).coerceAtLeast(1)
+                        // The first Admin recipe ingredient is the main vegetable.
+                        // It follows the selected combo weight; every other weight-based
+                        // vegetable is always half of that amount (250/125, 500/250, etc.).
+                        else -> if (index == 0) comboAmountGrams else comboAmountGrams / 2
                     }
                     original.copy(quantityGrams = quantity)
                 }
