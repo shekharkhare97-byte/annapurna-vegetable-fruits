@@ -107,6 +107,16 @@ import com.example.data.repository.CartLineItem
 import com.example.util.MarathiFormatters
 import kotlinx.coroutines.delay
 
+private fun comboIngredientUnit(names: List<String>, savedUnit: String): String {
+    val identity = names.joinToString(" ").let(::normalizeComboIngredientName)
+    // Bulb onion is always sold by weight; spring onion (कांदापात) is sold by bunch.
+    return when {
+        listOf("कांदापात", "springonion", "springonions").any { normalizeComboIngredientName(it) in identity } -> "bunch"
+        listOf("कांदा", "onion", "onions", "प्याज", "kanda").any { normalizeComboIngredientName(it) in identity } -> "g"
+        else -> savedUnit
+    }
+}
+
 private fun normalizeComboIngredientName(value: String): String = java.text.Normalizer
     .normalize(value.trim().lowercase(), java.text.Normalizer.Form.NFKC)
     .filterNot { it.code == 8204 || it.code == 8205 || it == '़' }
@@ -281,7 +291,7 @@ fun BazaarHomeScreen(
                                 nameHi = fields["nameHi"]?.toString()?.takeIf { it.isNotBlank() } ?: product?.hindiName.orEmpty(),
                                 nameEn = fields["nameEn"]?.toString()?.takeIf { it.isNotBlank() } ?: product?.englishName.orEmpty(),
                                 quantityGrams = quantity,
-                                unit = fields["unit"]?.toString() ?: "g"
+                                unit = comboIngredientUnit(names, fields["unit"]?.toString() ?: "g")
                             )
                         }
                         if (raw.isEmpty() || ingredients.isEmpty()) return@docLoop null
