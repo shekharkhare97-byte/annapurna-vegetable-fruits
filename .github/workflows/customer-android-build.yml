@@ -1,4 +1,4 @@
-# Build validation for the Customer App performance branch
+# Build validation for the Customer App performance branch (PR and push)
 name: Customer Android Build
 
 on:
